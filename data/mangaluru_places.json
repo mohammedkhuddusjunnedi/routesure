@@ -1,0 +1,28 @@
+{
+  "metadata": {
+    "city": "Mangaluru, Karnataka, India",
+    "note": "Popular Mangaluru landmarks and campuses for door-to-door multimodal planning (Walk / Auto + City Bus)."
+  },
+  "places": [
+    { "place_id": "place_sjec", "name": "SJEC (St Joseph Engineering College, Vamanjoor)", "category": "College", "lat": 12.9112, "lng": 74.8995, "aliases": ["sjec", "sjec college", "st joseph engineering college", "vamanjoor college"] },
+    { "place_id": "place_bharat_mall", "name": "Bharat Mall, Bejai", "category": "Mall", "lat": 12.8856, "lng": 74.8414, "aliases": ["bharat mall", "bharat mall mangaluru", "bejai mall"] },
+    { "place_id": "place_city_centre", "name": "City Centre Mall, Hampankatta", "category": "Mall", "lat": 12.8721, "lng": 74.8425, "aliases": ["city centre", "city centre mall", "city center"] },
+    { "place_id": "place_forum_fiza", "name": "Forum Fiza Mall, Pandeshwar", "category": "Mall", "lat": 12.8588, "lng": 74.8417, "aliases": ["forum mall", "forum fiza", "fiza by nexus"] },
+    { "place_id": "place_central_railway", "name": "Mangaluru Central Railway Station", "category": "Transit", "lat": 12.8639, "lng": 74.8429, "aliases": ["central station", "mangalore central", "railway station"] },
+    { "place_id": "place_junction_railway", "name": "Mangaluru Junction Railway Station (Kankanady)", "category": "Transit", "lat": 12.8687, "lng": 74.8781, "aliases": ["mangalore junction", "kankanady railway station"] },
+    { "place_id": "place_airport", "name": "Mangaluru International Airport (Bajpe)", "category": "Transit", "lat": 12.9613, "lng": 74.8901, "aliases": ["airport", "ixe", "bajpe airport"] },
+    { "place_id": "place_nitk", "name": "NITK Surathkal Campus", "category": "College", "lat": 13.0108, "lng": 74.7943, "aliases": ["nitk", "nitk surathkal", "national institute of technology"] },
+    { "place_id": "place_yenepoya", "name": "Yenepoya University, Deralakatte", "category": "College", "lat": 12.8096, "lng": 74.8926, "aliases": ["yenepoya", "yenepoya college", "yenepoya hospital"] },
+    { "place_id": "place_ks_hegde", "name": "K S Hegde Medical Academy (NITTE), Deralakatte", "category": "College", "lat": 12.8117, "lng": 74.8883, "aliases": ["nitte", "ks hegde", "nitte deralakatte"] },
+    { "place_id": "place_mangalore_univ", "name": "Mangalore University, Konaje", "category": "College", "lat": 12.8159, "lng": 74.9228, "aliases": ["mangalore university", "konaje university"] },
+    { "place_id": "place_infosys_mudipu", "name": "Infosys Campus, Mudipu", "category": "Tech Park", "lat": 12.8124, "lng": 74.9486, "aliases": ["infosys", "infosys mangalore", "infosys mudipu"] },
+    { "place_id": "place_st_aloysius", "name": "St Aloysius College, Lighthouse Hill", "category": "College", "lat": 12.8729, "lng": 74.8458, "aliases": ["aloysius", "st aloysius college"] },
+    { "place_id": "place_st_agnes", "name": "St Agnes College, Bendoor", "category": "College", "lat": 12.8767, "lng": 74.8574, "aliases": ["st agnes", "agnes college"] },
+    { "place_id": "place_kmc_jyothi", "name": "KMC Hospital, Ambedkar Circle (Jyothi)", "category": "Hospital", "lat": 12.8722, "lng": 74.8482, "aliases": ["kmc", "kmc jyothi", "kmc hospital"] },
+    { "place_id": "place_father_muller", "name": "Father Muller Medical College Hospital, Kankanady", "category": "Hospital", "lat": 12.8685, "lng": 74.8577, "aliases": ["father muller", "fmmc", "mullers"] },
+    { "place_id": "place_kadri_park", "name": "Kadri Park", "category": "Landmark", "lat": 12.8842, "lng": 74.8558, "aliases": ["kadri", "kadri park"] },
+    { "place_id": "place_pilikula", "name": "Pilikula Nisargadhama & Biological Park", "category": "Landmark", "lat": 12.9278, "lng": 74.9001, "aliases": ["pilikula", "pilikula zoo"] },
+    { "place_id": "place_panambur_beach", "name": "Panambur Beach", "category": "Landmark", "lat": 12.9482, "lng": 74.8055, "aliases": ["panambur beach", "panambur"] },
+    { "place_id": "place_tannirbhavi_beach", "name": "Tannirbhavi Beach", "category": "Landmark", "lat": 12.8942, "lng": 74.8124, "aliases": ["tannirbhavi beach", "tannirbhavi"] }
+  ]
+}

@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RouteSure — Sign In &amp; Saved Journeys</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Montserrat:wght@700;800;900&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="{{ url_for('static', path='style.css') }}" />
+</head>
+<body>
+  <div class="nav-wrapper">
+    <header class="navbar-pill">
+      <a href="/" class="brand-link">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="4" width="16" height="13" rx="3" />
+            <path d="M4 11h16" />
+            <circle cx="8" cy="19" r="1.4" />
+            <circle cx="16" cy="19" r="1.4" />
+          </svg>
+        </span>
+        <span class="brand-name">RouteSure</span>
+      </a>
+
+      <nav class="nav-links">
+        <a href="/" class="nav-link">&larr; Back to Planner</a>
+      </nav>
+
+      <div class="nav-actions">
+        <a href="/" class="nav-cta-pill">
+          <span>Journey Map</span>
+          <span class="pill-arrow">&rarr;</span>
+        </a>
+      </div>
+    </header>
+  </div>
+
+  <main class="auth-page-wrap">
+    <div class="container auth-grid">
+      <div class="auth-intro">
+        <div class="eyebrow">
+          <span class="eyebrow-line" aria-hidden="true"></span>
+          <span>SUPABASE AUTHENTICATION</span>
+        </div>
+        <h1 class="hero-display" style="font-size: clamp(2.3rem, 4vw, 3.4rem); text-align:left; margin-bottom:1rem;">
+          YOUR<br />SAVED<br />ROUTES
+        </h1>
+        <p class="hero-lead">
+          Sign in with Supabase Auth to save your frequent Mangaluru bus journeys and sync your preferred arrival routes.
+        </p>
+
+        <div class="notice-banner" id="supabase-setup-banner">
+          <strong>Supabase Setup:</strong> Set <code>SUPABASE_URL</code> and <code>SUPABASE_PUBLISHABLE_KEY</code> (or <code>SUPABASE_ANON_KEY</code>) in your environment, or enter your public project credentials below to test locally. Never use your <code>service_role</code> key in the browser.
+        </div>
+      </div>
+
+      <div class="auth-card">
+        <!-- Optional Local Config Box if env vars are not set -->
+        <details id="supabase-config-box" class="config-details">
+          <summary>Connect Supabase Project Keys (Public Only)</summary>
+          <div style="margin-top:0.75rem; display:grid; gap:0.6rem;">
+            <input id="cfg-url" type="url" class="form-input" placeholder="https://your-project.supabase.co" />
+            <input id="cfg-key" type="text" class="form-input" placeholder="Publishable / Anon Key" />
+            <button type="button" id="save-cfg-btn" class="btn-outline">Save Connection Locally</button>
+          </div>
+        </details>
+
+        <!-- Signed-Out View -->
+        <div id="auth-signed-out">
+          <div class="auth-tabs">
+            <button type="button" class="auth-tab active" id="tab-signin">Sign In</button>
+            <button type="button" class="auth-tab" id="tab-signup">Create Account</button>
+          </div>
+
+          <form id="auth-form" style="display:grid; gap:0.9rem;">
+            <div>
+              <label class="form-label" for="auth-email">Email Address</label>
+              <input id="auth-email" type="email" class="form-input" placeholder="you@example.com" required />
+            </div>
+            <div>
+              <label class="form-label" for="auth-password">Password</label>
+              <input id="auth-password" type="password" class="form-input" placeholder="Minimum 6 characters" minlength="6" required />
+            </div>
+            <button type="submit" id="auth-submit-btn" class="btn-primary-cta">Sign In &rarr;</button>
+          </form>
+
+          <div id="auth-feedback" class="form-error hidden" role="alert"></div>
+          <div id="auth-success" class="auth-success hidden" role="status"></div>
+        </div>
+
+        <!-- Signed-In View -->
+        <div id="auth-signed-in" class="hidden">
+          <div class="section-kicker">AUTHENTICATED SESSION</div>
+          <h2 id="user-email-display" style="font-size:1.2rem; margin-bottom:0.5rem;"></h2>
+          <p style="font-size:0.86rem; color:var(--text-muted); margin-bottom:1rem;">
+            Connected via Supabase Auth. Your saved journeys from <code>public.saved_journeys</code> appear below.
+          </p>
+
+          <div id="saved-journeys-list" style="display:grid; gap:0.6rem; margin-bottom:1rem;"></div>
+
+          <div style="display:flex; gap:0.6rem; flex-wrap:wrap;">
+            <a href="/" class="btn-primary-cta" style="text-decoration:none; display:inline-grid; place-items:center; flex:1;">Open Journey Planner</a>
+            <button type="button" id="signout-btn" class="btn-outline">Sign Out</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="{{ url_for('static', path='auth.js') }}" defer></script>
+</body>
+</html>
