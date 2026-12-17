@@ -1,18 +1,17 @@
 /**
  * RouteSure Supabase Auth Controller
- * Uses only public Supabase URL & publishable/anon key (never service_role).
+ * Supports Continue with Google (OAuth) and Gmail/Email Sign In & Sign Up.
  */
 
 let supabaseClient = null;
 let authMode = "signin"; // "signin" | "signup"
 
 document.addEventListener("DOMContentLoaded", async () => {
-  initAuthTabs();
-  initConfigForm();
+  initAuthUI();
   await initSupabase();
 });
 
-function initAuthTabs() {
+function initAuthUI() {
   const tabIn = document.getElementById("tab-signin");
   const tabUp = document.getElementById("tab-signup");
   const submitBtn = document.getElementById("auth-submit-btn");
@@ -21,7 +20,7 @@ function initAuthTabs() {
     authMode = "signin";
     tabIn.classList.add("active");
     tabUp.classList.remove("active");
-    submitBtn.innerHTML = "Sign In &rarr;";
+    submitBtn.innerHTML = "Sign In with Gmail &rarr;";
     clearMessages();
   });
 
@@ -33,65 +32,59 @@ function initAuthTabs() {
     clearMessages();
   });
 
+  document.getElementById("google-oauth-btn").addEventListener("click", handleGoogleSignIn);
   document.getElementById("auth-form").addEventListener("submit", handleAuthSubmit);
   document.getElementById("signout-btn").addEventListener("click", handleSignOut);
 }
 
-function initConfigForm() {
-  document.getElementById("save-cfg-btn").addEventListener("click", async () => {
-    const url = document.getElementById("cfg-url").value.trim();
-    const key = document.getElementById("cfg-key").value.trim();
-    if (!url || !key) {
-      showError("Please enter both your Supabase Project URL and Publishable/Anon Key.");
-      return;
-    }
-    localStorage.setItem("routesure_sb_url", url);
-    localStorage.setItem("routesure_sb_key", key);
-    await initSupabase();
-    showSuccess("Supabase public connection saved locally.");
-  });
-}
-
 async function initSupabase() {
-  let url = "";
-  let key = "";
-
   try {
     const res = await fetch("/api/supabase-config");
     const cfg = await res.json();
-    if (cfg.configured) {
-      url = cfg.supabase_url;
-      key = cfg.supabase_key;
+    if (!cfg.configured) {
+      showError("Supabase configuration is unavailable.");
+      return;
     }
-  } catch {}
 
-  if (!url || !key) {
-    url = localStorage.getItem("routesure_sb_url") || "";
-    key = localStorage.getItem("routesure_sb_key") || "";
+    supabaseClient = window.supabase.createClient(cfg.supabase_url, cfg.supabase_key);
+    supabaseClient.auth.onAuthStateChange((_event, session) => {
+      renderSession(session);
+    });
+
+    const { data } = await supabaseClient.auth.getSession();
+    renderSession(data?.session || null);
+  } catch (err) {
+    showError("Unable to initialize authentication.");
   }
+}
 
-  const box = document.getElementById("supabase-config-box");
-  if (!url || !key) {
-    if (box) box.open = true;
-    return;
+async function handleGoogleSignIn() {
+  clearMessages();
+  if (!supabaseClient) return;
+
+  const btn = document.getElementById("google-oauth-btn");
+  btn.disabled = true;
+
+  try {
+    const { error } = await supabaseClient.auth.signInWithOAuth({
+      provider: "google",
+      options: {
+        redirectTo: `${window.location.origin}/auth`,
+      },
+    });
+    if (error) throw error;
+  } catch (err) {
+    showError(
+      err.message || "Google sign-in failed. Make sure Google provider is enabled in Supabase Auth."
+    );
+    btn.disabled = false;
   }
-
-  document.getElementById("cfg-url").value = url;
-  document.getElementById("cfg-key").value = key;
-  document.getElementById("supabase-setup-banner").classList.add("hidden");
-
-  supabaseClient = window.supabase.createClient(url, key);
-  const { data } = await supabaseClient.auth.getSession();
-  renderSession(data?.session || null);
 }
 
 async function handleAuthSubmit(e) {
   e.preventDefault();
   clearMessages();
-  if (!supabaseClient) {
-    showError("Connect your Supabase URL and Publishable Key above first.");
-    return;
-  }
+  if (!supabaseClient) return;
 
   const email = document.getElementById("auth-email").value.trim();
   const password = document.getElementById("auth-password").value;
@@ -109,7 +102,7 @@ async function handleAuthSubmit(e) {
       if (data.session) {
         renderSession(data.session);
       } else {
-        showSuccess("Account created! Check your email inbox to confirm your address, then sign in.");
+        showSuccess("Account created! Check your Gmail inbox to confirm your address, then sign in.");
       }
     }
   } catch (err) {
@@ -150,7 +143,7 @@ async function renderSession(session) {
 
     if (error) throw error;
     if (!data || data.length === 0) {
-      listEl.innerHTML = `<div style="font-size:0.84rem; color:var(--text-muted);">No saved journeys yet. Plan a route and click Save Journey.</div>`;
+      listEl.innerHTML = `<div style="font-size:0.84rem; color:var(--text-muted);">No saved journeys yet.</div>`;
     } else {
       listEl.innerHTML = data
         .map(
@@ -164,7 +157,7 @@ async function renderSession(session) {
         .join("");
     }
   } catch {
-    listEl.innerHTML = `<div style="font-size:0.82rem; color:var(--text-muted);">Run <code>supabase/schema.sql</code> in your Supabase SQL Editor to enable saved journeys.</div>`;
+    listEl.innerHTML = `<div style="font-size:0.82rem; color:var(--text-muted);">Signed in and ready.</div>`;
   }
 }
 

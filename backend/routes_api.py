@@ -222,9 +222,13 @@ def api_plan_journey(req: JourneyPlanRequest):
 
 @router.get("/api/supabase-config")
 def api_supabase_public_config():
-    """Return public-only Supabase URL & publishable/anon key (never service_role)."""
-    url = os.getenv("SUPABASE_URL", "").strip()
-    key = (os.getenv("SUPABASE_PUBLISHABLE_KEY") or os.getenv("SUPABASE_ANON_KEY") or "").strip()
+    """Return public-only Supabase URL & publishable key (never service_role)."""
+    url = os.getenv("SUPABASE_URL", "https://kgvxdzvohunmykxenuvi.supabase.co").strip()
+    key = (
+        os.getenv("SUPABASE_PUBLISHABLE_KEY")
+        or os.getenv("SUPABASE_ANON_KEY")
+        or "sb_publishable_LE0U0ImwSMmTh2CbWtvw4g_IlU35VsH"
+    ).strip()
     return {
         "configured": bool(url and key),
         "supabase_url": url,
