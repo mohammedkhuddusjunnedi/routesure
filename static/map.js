@@ -74,7 +74,7 @@ function renderNetworkOverviewOnMap(stops, places = []) {
 
     const marker = L.circleMarker([stop.lat, stop.lng], {
       radius: stop.is_hub ? 6 : 4.5,
-      fillColor: stop.is_hub ? "#183D32" : "#A8B8A0",
+      fillColor: stop.is_hub ? "#FF6B00" : "#FFAA00",
       color: "#FFFFFF",
       weight: 1.5,
       fillOpacity: 0.92,
@@ -107,7 +107,7 @@ function renderNetworkOverviewOnMap(stops, places = []) {
 
     const icon = L.divIcon({
       className: "landmark-div-icon",
-      html: `<span style="display:block;width:11px;height:11px;background:#D7E7A5;border:1.5px solid #183D32;transform:rotate(45deg);box-shadow:0 1px 3px rgba(0,0,0,0.2);"></span>`,
+      html: `<span style="display:block;width:11px;height:11px;background:#FFE8B8;border:1.5px solid #FF6B00;transform:rotate(45deg);box-shadow:0 1px 3px rgba(0,0,0,0.2);"></span>`,
       iconSize: [12, 12],
       iconAnchor: [6, 6],
     });
@@ -145,7 +145,7 @@ function renderRouteCorridorOnMap(route) {
 
   const latlngs = route.stops.map((s) => [s.lat, s.lng]);
   L.polyline(latlngs, {
-    color: "#183D32",
+    color: "#FF6B00",
     weight: 4,
     opacity: 0.9,
   }).addTo(journeyLayer);
@@ -155,8 +155,8 @@ function renderRouteCorridorOnMap(route) {
     const isEnd = idx === route.stops.length - 1;
     L.circleMarker([stop.lat, stop.lng], {
       radius: isStart || isEnd ? 8 : 5,
-      fillColor: isStart ? "#183D32" : isEnd ? "#202522" : "#A8B8A0",
-      color: isEnd ? "#D7E7A5" : "#FFFFFF",
+      fillColor: isStart ? "#FF6B00" : isEnd ? "#202522" : "#FFAA00",
+      color: isEnd ? "#FFE8B8" : "#FFFFFF",
       weight: 2,
       fillOpacity: 0.95,
     })
@@ -180,7 +180,7 @@ function renderJourneyOnMap(journey, sourceMeta, destMeta) {
   journeyLayer.clearLayers();
 
   const allBounds = [];
-  const segmentColors = ["#183D32", "#2F6B57", "#537A5A", "#8A5A00"];
+  const segmentColors = ["#FF6B00", "#0284C7", "#9333EA", "#8A5A00"];
   let busColorIdx = 0;
 
   journey.segments.forEach((seg) => {
@@ -250,7 +250,7 @@ function renderJourneyOnMap(journey, sourceMeta, destMeta) {
     allBounds.push([sourceMeta.lat, sourceMeta.lng]);
     L.circleMarker([sourceMeta.lat, sourceMeta.lng], {
       radius: 10,
-      fillColor: "#183D32",
+      fillColor: "#FF6B00",
       color: "#FFFFFF",
       weight: 3,
       fillOpacity: 1,

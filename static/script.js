@@ -99,17 +99,30 @@ function initSidewaysNavigation() {
     });
   }
 
-  // Trigger sideways slide when user scrolls down on landing hero
+  // Trigger sideways slide after a smoother, longer scroll on landing hero
   let wheelCooldown = false;
+  let scrollAccum = 0;
+  let resetAccumTimer = null;
   window.addEventListener(
     "wheel",
     (e) => {
-      if (state.currentView === "landing" && e.deltaY > 25 && !wheelCooldown) {
-        wheelCooldown = true;
-        switchView("planner");
-        setTimeout(() => {
-          wheelCooldown = false;
-        }, 700);
+      if (state.currentView !== "landing" || wheelCooldown) return;
+      if (e.deltaY > 0) {
+        scrollAccum += e.deltaY;
+        clearTimeout(resetAccumTimer);
+        resetAccumTimer = setTimeout(() => {
+          scrollAccum = 0;
+        }, 450);
+        if (scrollAccum >= 260) {
+          scrollAccum = 0;
+          wheelCooldown = true;
+          switchView("planner");
+          setTimeout(() => {
+            wheelCooldown = false;
+          }, 850);
+        }
+      } else {
+        scrollAccum = Math.max(0, scrollAccum + e.deltaY);
       }
     },
     { passive: true }
@@ -125,7 +138,7 @@ function initSidewaysNavigation() {
     landingEl.addEventListener("touchend", (e) => {
       if (touchStartY !== null && state.currentView === "landing") {
         const diff = touchStartY - e.changedTouches[0].clientY;
-        if (diff > 45) switchView("planner");
+        if (diff > 110) switchView("planner");
       }
       touchStartY = null;
     }, { passive: true });

@@ -17,17 +17,17 @@
 :root {
   --bg-cream: #FAF9F6;
   --bg-beige: #F1EFE8;
-  --primary: #183D32;
-  --primary-hover: #112C24;
-  --secondary: #A8B8A0;
-  --accent-lime: #D7E7A5;
+  --primary: #FF6B00;
+  --primary-hover: #E05A00;
+  --secondary: #FFAA00;
+  --accent-lime: #FFE8B8;
   --surface: #FFFFFF;
   --text-primary: #202522;
   --text-secondary: #777D77;
   --border: #E7E8E2;
 
   --rel-high-bg: #EAF4EE;
-  --rel-high-text: #183D32;
+  --rel-high-text: #185C37;
   --rel-high-border: #B6D7C3;
 
   --rel-med-bg: #FDF5E4;
@@ -38,9 +38,9 @@
   --rel-low-text: #8F2D2D;
   --rel-low-border: #E4B8B8;
 
-  --shadow-xs: 0 1px 3px rgba(24, 61, 50, 0.04);
-  --shadow-sm: 0 4px 16px rgba(24, 61, 50, 0.05);
-  --shadow-md: 0 10px 30px rgba(24, 61, 50, 0.07);
+  --shadow-xs: 0 1px 3px rgba(32, 37, 34, 0.04);
+  --shadow-sm: 0 4px 16px rgba(32, 37, 34, 0.05);
+  --shadow-md: 0 10px 30px rgba(32, 37, 34, 0.07);
   --radius-sm: 10px;
   --radius-md: 16px;
   --radius-lg: 20px;
@@ -122,7 +122,7 @@ h1, h2, h3, h4 {
   height: 34px;
   border-radius: 50%;
   background: var(--primary);
-  color: var(--accent-lime);
+  color: #FFFFFF;
   display: grid;
   place-items: center;
   flex-shrink: 0;
@@ -272,7 +272,7 @@ h1, h2, h3, h4 {
 .horizontal-track {
   display: flex;
   width: 200%;
-  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 0.78s cubic-bezier(0.22, 1, 0.36, 1);
   align-items: flex-start;
 }
 
@@ -409,8 +409,8 @@ h1, h2, h3, h4 {
   width: 28px;
   height: 28px;
   border-radius: 50%;
-  background: rgba(215, 231, 165, 0.25);
-  color: var(--accent-lime);
+  background: rgba(255, 255, 255, 0.22);
+  color: #FFFFFF;
   display: grid;
   place-items: center;
   font-size: 0.9rem;
@@ -1556,7 +1556,7 @@ h1, h2, h3, h4 {
 
 /* ---- Minimal Footer ---- */
 .footer {
-  background: var(--primary);
+  background: var(--text-primary);
   color: #FAF9F6;
   padding: 2.25rem 0;
 }
@@ -1573,7 +1573,7 @@ h1, h2, h3, h4 {
   font-family: 'Manrope', sans-serif;
   font-weight: 800;
   font-size: 1.15rem;
-  color: var(--accent-lime);
+  color: var(--secondary);
   margin-bottom: 0.3rem;
 }
 
