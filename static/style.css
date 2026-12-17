@@ -15,7 +15,7 @@
    ========================================================================== */
 
 :root {
-  --bg-cream: #FAF9F6;
+  --bg-cream: #fff3c2;
   --bg-beige: #F1EFE8;
   --primary: #FF6B00;
   --primary-hover: #E05A00;
@@ -67,7 +67,10 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-h1, h2, h3, h4 {
+h1,
+h2,
+h3,
+h4 {
   font-family: 'Manrope', 'Inter', sans-serif;
   color: var(--text-primary);
   letter-spacing: -0.02em;
