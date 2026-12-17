@@ -26,6 +26,7 @@ from backend.transit_data import (
 MAX_BUS_SPEED_KM_PER_MIN = 0.75
 MIN_CONNECTION_MINUTES = 2
 WALK_ACCESS_MAX_METERS = 650.0
+MIN_ACCESS_LEG_METERS = 120
 WALK_SPEED_M_PER_MIN = 75.0
 AUTO_SPEED_KM_PER_MIN = 0.42  # ~25 km/h city auto-rickshaw
 
@@ -292,14 +293,31 @@ def _schedule_candidate_itineraries(
             continue
 
         if last_mile:
-            scheduled_legs.append({
-                **last_mile,
-                "departure_min": curr_time,
-                "arrival_min": curr_time + last_mile_min,
-            })
-            if last_mile["type"] == "walk":
+            # Avoid redundant double-walk at the end when A* already ended on a walk leg
+            if scheduled_legs and scheduled_legs[-1]["type"] == "walk" and last_mile["type"] == "walk":
+                prev_walk = scheduled_legs[-1]
+                prev_dur = prev_walk["arrival_min"] - prev_walk["departure_min"]
+                combined_m = prev_walk["walk_distance_m"] + last_mile["walk_distance_m"]
+                if combined_m > 900:
+                    valid = False
+                    continue
+                prev_walk["to_stop_id"] = None
+                prev_walk["to_name"] = last_mile["to_name"]
+                prev_walk["arrival_min"] = curr_time + last_mile_min
+                prev_walk["walk_distance_m"] = combined_m
+                prev_walk["stop_ids"] = [prev_walk["from_stop_id"], last_mile["path_stops"][-1]]
+                prev_walk["merged_last_mile"] = last_mile["path_stops"]
                 walking_distance_m += last_mile["walk_distance_m"]
-            curr_time += last_mile_min
+                curr_time += last_mile_min
+            else:
+                scheduled_legs.append({
+                    **last_mile,
+                    "departure_min": curr_time,
+                    "arrival_min": curr_time + last_mile_min,
+                })
+                if last_mile["type"] == "walk":
+                    walking_distance_m += last_mile["walk_distance_m"]
+                curr_time += last_mile_min
 
         scheduled_arrival_min = curr_time
         transfers_count = max(0, bus_legs_count - 1)
@@ -419,6 +437,34 @@ def _build_journey_payload(
                 )
             continue
 
+        if leg.get("merged_last_mile"):
+            from_name = network.stops_map[leg["from_stop_id"]].name
+            to_name = leg["to_name"]
+            walk_dur = leg["arrival_min"] - leg["departure_min"]
+            coords_path = [
+                {
+                    "stop_id": leg["from_stop_id"],
+                    "name": from_name,
+                    "lat": network.stops_map[leg["from_stop_id"]].lat,
+                    "lng": network.stops_map[leg["from_stop_id"]].lng,
+                },
+                leg["merged_last_mile"][-1],
+            ]
+            segments_out.append({
+                "type": "walk",
+                "from_stop": from_name,
+                "to_stop": to_name,
+                "departure_time": format_min_to_hhmm(leg["departure_min"]),
+                "arrival_time": format_min_to_hhmm(leg["arrival_min"]),
+                "duration_minutes": walk_dur,
+                "walk_distance_m": leg["walk_distance_m"],
+                "path_stops": coords_path,
+            })
+            narrative_steps.append(
+                f"Walk {leg['walk_distance_m']} m (~{walk_dur} min) from {from_name} to {to_name}."
+            )
+            continue
+
         coords_path = [
             {
                 "stop_id": sid,
@@ -530,7 +576,7 @@ def _make_access_leg(
 ) -> Optional[dict]:
     """Create a Walk (<= 650 m) or Auto-Rickshaw (> 650 m) access leg if distance >= 70 m."""
     dist_m = int(round(dist_km * 1000.0))
-    if dist_m < 70:
+    if dist_m < MIN_ACCESS_LEG_METERS:
         return None
 
     if dist_m <= WALK_ACCESS_MAX_METERS:
@@ -562,9 +608,9 @@ def _run_astar_diversified(
 ) -> Tuple[List[List[dict]], int]:
     """Run diversified A* searches between two bus stops."""
     search_profiles = [
-        {"transfer_penalty": 14.0, "walk_weight": 1.6},
-        {"transfer_penalty": 32.0, "walk_weight": 2.0},
-        {"transfer_penalty": 6.0, "walk_weight": 1.2},
+        {"transfer_penalty": 16.0, "walk_weight": 3.5},  # Strongly prefer bus-only / no-walk transfers
+        {"transfer_penalty": 35.0, "walk_weight": 4.0},  # Direct bus routes first
+        {"transfer_penalty": 10.0, "walk_weight": 2.2},  # Allow walk transfer only when faster
     ]
 
     candidate_leg_sets: List[List[dict]] = []
@@ -690,11 +736,13 @@ def plan_door_to_door_astar(
     def rank_key(j: dict) -> Tuple:
         on_time = 1 if j["arrival_buffer_minutes"] >= 0 else 0
         tier_rank = {"high": 3, "medium": 2, "low": 1}.get(j["reliability"]["tier"], 0)
+        low_walk_bucket = j["walking_distance_m"] // 350
         return (
             -on_time,
             -tier_rank,
-            -j["reliability"]["heuristic_score"],
             j["transfers_count"],
+            low_walk_bucket,
+            -j["reliability"]["heuristic_score"],
             j["total_duration_minutes"],
             -j["departure_min"],
         )
