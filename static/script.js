@@ -5,6 +5,7 @@
  */
 
 const state = {
+  currentView: "landing", // "landing" | "planner"
   stops: [],
   places: [],
   allItems: [],
@@ -21,12 +22,115 @@ const state = {
 };
 
 document.addEventListener("DOMContentLoaded", async () => {
+  initSidewaysNavigation();
   initMobileNav();
   initTimePresets();
   initSearchForm();
   initRouteSureMap();
   await loadNetworkData();
 });
+
+function switchView(viewName) {
+  const track = document.getElementById("horizontal-track");
+  const sideDrawer = document.getElementById("side-nav-drawer");
+  const navBtns = document.querySelectorAll(".nav-view-btn");
+  if (!track) return;
+
+  state.currentView = viewName;
+  if (viewName === "planner") {
+    track.classList.add("show-planner");
+    if (sideDrawer) {
+      sideDrawer.classList.add("open");
+      sideDrawer.setAttribute("aria-hidden", "false");
+    }
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    invalidateRouteSureMap();
+  } else {
+    track.classList.remove("show-planner");
+    if (sideDrawer) {
+      sideDrawer.classList.remove("open");
+      sideDrawer.setAttribute("aria-hidden", "true");
+    }
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  navBtns.forEach((b) => {
+    b.classList.toggle("active", b.dataset.view === viewName);
+  });
+}
+
+function initSidewaysNavigation() {
+  document.querySelectorAll(".nav-view-btn").forEach((btn) => {
+    btn.addEventListener("click", () => switchView(btn.dataset.view));
+  });
+
+  document.querySelectorAll(".nav-section-link").forEach((link) => {
+    link.addEventListener("click", () => {
+      if (state.currentView !== "planner") {
+        switchView("planner");
+      }
+    });
+  });
+
+  const heroStart = document.getElementById("hero-start-btn");
+  if (heroStart) heroStart.addEventListener("click", () => switchView("planner"));
+
+  const heroExplore = document.getElementById("hero-explore-btn");
+  if (heroExplore) {
+    heroExplore.addEventListener("click", () => {
+      switchView("planner");
+      setTimeout(() => {
+        document.getElementById("explore-stops")?.scrollIntoView({ behavior: "smooth" });
+      }, 350);
+    });
+  }
+
+  const scrollCue = document.getElementById("scroll-cue-btn");
+  if (scrollCue) scrollCue.addEventListener("click", () => switchView("planner"));
+
+  const backBtn = document.getElementById("back-to-hero-btn");
+  if (backBtn) backBtn.addEventListener("click", () => switchView("landing"));
+
+  const brandHome = document.getElementById("nav-brand-home");
+  if (brandHome) {
+    brandHome.addEventListener("click", (e) => {
+      e.preventDefault();
+      switchView("landing");
+    });
+  }
+
+  // Trigger sideways slide when user scrolls down on landing hero
+  let wheelCooldown = false;
+  window.addEventListener(
+    "wheel",
+    (e) => {
+      if (state.currentView === "landing" && e.deltaY > 25 && !wheelCooldown) {
+        wheelCooldown = true;
+        switchView("planner");
+        setTimeout(() => {
+          wheelCooldown = false;
+        }, 700);
+      }
+    },
+    { passive: true }
+  );
+
+  // Touch swipe up (scroll down) on mobile landing hero
+  let touchStartY = null;
+  const landingEl = document.getElementById("landing-view");
+  if (landingEl) {
+    landingEl.addEventListener("touchstart", (e) => {
+      touchStartY = e.touches[0].clientY;
+    }, { passive: true });
+    landingEl.addEventListener("touchend", (e) => {
+      if (touchStartY !== null && state.currentView === "landing") {
+        const diff = touchStartY - e.changedTouches[0].clientY;
+        if (diff > 45) switchView("planner");
+      }
+      touchStartY = null;
+    }, { passive: true });
+  }
+}
 
 function initMobileNav() {
   const toggleBtn = document.getElementById("nav-toggle");
@@ -38,8 +142,8 @@ function initMobileNav() {
     toggleBtn.setAttribute("aria-expanded", String(isOpen));
   });
 
-  navLinks.querySelectorAll("a").forEach((link) => {
-    link.addEventListener("click", () => {
+  navLinks.querySelectorAll("a, button").forEach((item) => {
+    item.addEventListener("click", () => {
       navLinks.classList.remove("open");
       toggleBtn.setAttribute("aria-expanded", "false");
     });
