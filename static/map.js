@@ -9,6 +9,36 @@ const MANGALURU_CENTER = [12.885, 74.855];
 let rsMap = null;
 let stopsLayer = null;
 let journeyLayer = null;
+const osrmRouteCache = new Map();
+
+async function fetchRoadGeometry(pts, profile = "driving") {
+  if (!pts || pts.length < 2) return pts;
+  const cacheKey = profile + ":" + pts.map((p) => `${p[0].toFixed(4)},${p[1].toFixed(4)}`).join("|");
+  if (osrmRouteCache.has(cacheKey)) {
+    return osrmRouteCache.get(cacheKey);
+  }
+  try {
+    const coordsStr = pts.map((p) => `${p[1]},${p[0]}`).join(";");
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 2500);
+    const res = await fetch(
+      `https://router.project-osrm.org/route/v1/${profile}/${coordsStr}?overview=full&geometries=geojson`,
+      { signal: controller.signal }
+    );
+    clearTimeout(timer);
+    if (!res.ok) throw new Error("OSRM unavailable");
+    const data = await res.json();
+    const geom = data.routes?.[0]?.geometry?.coordinates;
+    if (Array.isArray(geom) && geom.length >= 2) {
+      const latlngs = geom.map(([lng, lat]) => [lat, lng]);
+      osrmRouteCache.set(cacheKey, latlngs);
+      return latlngs;
+    }
+  } catch {
+    // Fallback to schematic stop-to-stop polyline
+  }
+  return pts;
+}
 
 function initRouteSureMap() {
   const mapEl = document.getElementById("map");
@@ -198,7 +228,7 @@ function renderJourneyOnMap(journey, sourceMeta, destMeta) {
         .addTo(journeyLayer)
         .bindPopup(`<strong>Walk</strong><br/>${seg.from_stop} → ${seg.to_stop} (${seg.walk_distance_m} m, ${seg.duration_minutes} min)`);
     } else if (seg.type === "auto") {
-      L.polyline(pts, {
+      const autoLine = L.polyline(pts, {
         color: "#8A5A00",
         weight: 4,
         dashArray: "10 6",
@@ -206,16 +236,23 @@ function renderJourneyOnMap(journey, sourceMeta, destMeta) {
       })
         .addTo(journeyLayer)
         .bindPopup(`<strong>Auto-Rickshaw</strong><br/>${seg.from_stop} → ${seg.to_stop} (${seg.distance_km} km, ~${seg.duration_minutes} min)`);
+      fetchRoadGeometry(pts, "driving").then((roadPts) => {
+        if (journeyLayer.hasLayer(autoLine)) autoLine.setLatLngs(roadPts);
+      });
     } else {
       const color = segmentColors[busColorIdx % segmentColors.length];
       busColorIdx += 1;
-      L.polyline(pts, {
+      const busLine = L.polyline(pts, {
         color,
         weight: 5,
         opacity: 0.92,
       })
         .addTo(journeyLayer)
         .bindPopup(`<strong>Route ${seg.route_no}</strong><br/>${seg.from_stop} → ${seg.to_stop}<br/>${seg.departure_time} – ${seg.arrival_time} (${seg.duration_minutes} min)`);
+
+      fetchRoadGeometry(pts, "driving").then((roadPts) => {
+        if (journeyLayer.hasLayer(busLine)) busLine.setLatLngs(roadPts);
+      });
 
       seg.path_stops.slice(1, -1).forEach((stop) => {
         L.circleMarker([stop.lat, stop.lng], {

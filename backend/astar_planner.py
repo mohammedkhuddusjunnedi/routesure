@@ -456,6 +456,8 @@ def _build_journey_payload(
             )
         else:
             walk_dur = leg["arrival_min"] - leg["departure_min"]
+            is_first_leg = (leg is scheduled_legs[0])
+            is_last_leg = (leg is scheduled_legs[-1])
             segments_out.append({
                 "type": "walk",
                 "from_stop": from_name,
@@ -468,9 +470,18 @@ def _build_journey_payload(
                 "walk_distance_m": leg["walk_distance_m"],
                 "path_stops": coords_path,
             })
-            narrative_steps.append(
-                f"Walk {leg['walk_distance_m']} m (~{walk_dur} min) from {from_name} to {to_name} to transfer."
-            )
+            if is_last_leg:
+                narrative_steps.append(
+                    f"Walk {leg['walk_distance_m']} m (~{walk_dur} min) from {from_name} to {to_name}."
+                )
+            elif is_first_leg:
+                narrative_steps.append(
+                    f"Walk {leg['walk_distance_m']} m (~{walk_dur} min) from {from_name} to {to_name} to board."
+                )
+            else:
+                narrative_steps.append(
+                    f"Walk {leg['walk_distance_m']} m (~{walk_dur} min) from {from_name} to {to_name} to transfer."
+                )
 
     routes_used = [leg["route_no"] for leg in bus_legs]
 
@@ -621,12 +632,12 @@ def plan_door_to_door_astar(
     if source_meta.get("stop_id") and source_meta["stop_id"] in network.stops_map:
         src_candidates = [(source_meta["stop_id"], 0.0)]
     else:
-        src_candidates = find_nearest_stops(network, source_meta["lat"], source_meta["lng"], limit=2)
+        src_candidates = find_nearest_stops(network, source_meta["lat"], source_meta["lng"], limit=3)
 
     if dest_meta.get("stop_id") and dest_meta["stop_id"] in network.stops_map:
         dst_candidates = [(dest_meta["stop_id"], 0.0)]
     else:
-        dst_candidates = find_nearest_stops(network, dest_meta["lat"], dest_meta["lng"], limit=2)
+        dst_candidates = find_nearest_stops(network, dest_meta["lat"], dest_meta["lng"], limit=3)
 
     all_journeys: List[dict] = []
     seen_timed_keys: Set[Tuple] = set()
@@ -669,10 +680,8 @@ def plan_door_to_door_astar(
                 for journey in scheduled_list:
                     t_key = (
                         tuple(journey["routes_used"]),
-                        journey["departure_time"],
-                        journey["expected_arrival_time"],
-                        journey["transfers_count"],
                         journey["boarding_point"],
+                        journey["departure_time"],
                     )
                     if t_key not in seen_timed_keys:
                         seen_timed_keys.add(t_key)
