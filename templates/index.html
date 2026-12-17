@@ -6,13 +6,13 @@
   <title>RouteSure — Mangaluru City Bus Journey Planner</title>
   <meta
     name="description"
-    content="RouteSure helps Mangaluru commuters plan reliable door-to-door bus journeys across any two locations using A* search, walking/auto access legs, and explainable reliability scoring."
+    content="RouteSure helps city bus passengers in Mangaluru plan reliable door-to-door journeys based on required arrival time, transfers, waiting time, walking distance, and A* search."
   />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Montserrat:wght@700;800;900&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap"
     rel="stylesheet"
   />
   <link
@@ -23,393 +23,370 @@
   <link rel="stylesheet" href="{{ url_for('static', path='style.css') }}" />
 </head>
 <body>
-  <!-- Floating Pill Navigation -->
-  <div class="nav-wrapper">
-    <header class="navbar-pill">
-      <a href="#top" class="brand-link" id="nav-brand-home">
+  <!-- Sticky Minimal Navbar -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="#home" class="brand-link">
         <span class="brand-mark" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <rect x="4" y="4" width="16" height="13" rx="3" />
             <path d="M4 11h16" />
             <circle cx="8" cy="19" r="1.4" />
             <circle cx="16" cy="19" r="1.4" />
           </svg>
         </span>
-        <span class="brand-name">RouteSure</span>
+        <span class="brand-text-wrap">
+          <span class="brand-name">RouteSure</span>
+          <span class="brand-sub">Mangaluru Transit Planner</span>
+        </span>
       </a>
 
-      <!-- Sideways-expanding navigation links -->
       <nav class="nav-links" id="nav-links">
-        <button type="button" class="nav-link nav-view-btn active" data-view="landing">Overview</button>
-        <button type="button" class="nav-link nav-view-btn" data-view="planner">Plan Journey</button>
-        <a href="#how-it-works" class="nav-link nav-section-link">How It Works</a>
-        <a href="#about" class="nav-link nav-section-link">About</a>
+        <a href="#home" class="nav-link">Home</a>
+        <a href="#plan-journey" class="nav-link">Plan Journey</a>
+        <a href="#explore-stops" class="nav-link">Explore Stops</a>
+        <a href="#about" class="nav-link">About</a>
       </nav>
 
-      <!-- Sideways contextual sub-nav that slides open when Planner page opens -->
-      <div class="side-nav-drawer" id="side-nav-drawer" aria-hidden="true">
-        <span class="side-nav-divider"></span>
-        <a href="#planner-dock" class="side-pill-link">Stops &amp; Places</a>
-        <a href="#results-workspace" class="side-pill-link">Map &amp; Options</a>
-      </div>
-
       <div class="nav-actions">
-        <a href="/auth" class="nav-cta-pill">
-          <span>Sign In</span>
-          <span class="pill-arrow" aria-hidden="true">&rarr;</span>
-        </a>
+        <a href="/auth" class="btn-nav-signin">Sign In</a>
         <button class="nav-toggle" id="nav-toggle" type="button" aria-label="Toggle navigation menu" aria-expanded="false">
           Menu
         </button>
       </div>
-    </header>
-  </div>
+    </div>
+  </header>
 
-  <!-- Horizontal Sideways-Sliding Stage -->
-  <div class="horizontal-viewport" id="horizontal-viewport">
-    <div class="horizontal-track" id="horizontal-track">
-
-      <!-- SLIDE 1: Editorial Landing Hero -->
-      <section id="landing-view" class="slide-panel editorial-hero">
-        <svg class="contour contour-tr" viewBox="0 0 420 420" fill="none" aria-hidden="true">
-          <path d="M90 10C130 95 190 140 285 160C350 174 395 215 415 280" stroke="currentColor" stroke-width="1.2"/>
-          <path d="M135 5C170 80 220 118 302 135C358 147 398 182 418 238" stroke="currentColor" stroke-width="1.2"/>
-          <path d="M180 2C210 66 252 98 320 112C368 122 402 150 420 198" stroke="currentColor" stroke-width="1.2"/>
-          <path d="M45 12C95 112 162 165 268 188C342 204 392 252 414 328" stroke="currentColor" stroke-width="1.2"/>
-          <path d="M2 18C62 132 136 190 250 215C334 233 388 290 412 375" stroke="currentColor" stroke-width="1.2"/>
-        </svg>
-        <svg class="contour contour-bl" viewBox="0 0 420 420" fill="none" aria-hidden="true">
-          <path d="M10 120C95 150 145 205 165 295C178 355 215 395 275 415" stroke="currentColor" stroke-width="1.2"/>
-          <path d="M8 165C82 192 124 238 142 315C153 365 184 400 232 418" stroke="currentColor" stroke-width="1.2"/>
-          <path d="M5 212C68 234 102 272 118 335C128 376 152 404 192 418" stroke="currentColor" stroke-width="1.2"/>
-          <path d="M14 75C112 110 172 175 196 278C212 346 256 394 325 416" stroke="currentColor" stroke-width="1.2"/>
-        </svg>
-
-        <div class="container hero-stage">
-          <div class="hero-left">
-            <div class="eyebrow">
-              <span class="eyebrow-line" aria-hidden="true"></span>
-              <span>MANGALURU, KARNATAKA</span>
-            </div>
-            <h2 class="hero-subhead">
-              Reliable<br />City Bus Travel
-            </h2>
-            <p class="hero-lead">
-              Plan door-to-door across any two Mangaluru locations—combining city buses, walking links, and auto-rickshaws with explainable reliability.
-            </p>
-            <div class="hero-cta-row">
-              <button type="button" class="btn-editorial-primary" id="hero-start-btn">
-                <span>Plan Your Journey</span>
-                <span class="btn-circle-arrow" aria-hidden="true">&rarr;</span>
-              </button>
-            </div>
-          </div>
-
-          <div class="hero-center">
-            <h1 class="hero-display">
-              ROUTES<br />
-              YOU CAN<br />
-              RELY ON
-            </h1>
-          </div>
-
-          <div class="hero-right">
-            <div class="pillar-row">
-              <span class="pillar-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-                  <circle cx="6" cy="18" r="2.5" />
-                  <circle cx="18" cy="6" r="2.5" />
-                  <path d="M8.2 16.5C11.5 14 12.5 10 15.8 7.5" />
-                </svg>
-              </span>
-              <div class="pillar-text">
-                <strong>Door-to-Door</strong>
-                <span>A* Bus + Walk/Auto</span>
-              </div>
-            </div>
-
-            <div class="pillar-row">
-              <span class="pillar-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M12 3l7 3v5c0 4.5-3 8.2-7 9.8-4-1.6-7-5.3-7-9.8V6l7-3z" />
-                  <path d="M9.5 12.2l1.8 1.8 3.4-3.6" />
-                </svg>
-              </span>
-              <div class="pillar-text">
-                <strong>Explainable</strong>
-                <span>Reliability Score</span>
-              </div>
-            </div>
-
-            <div class="pillar-row">
-              <span class="pillar-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M12 21s-6-5.4-6-10.2a6 6 0 1 1 12 0C18 15.6 12 21 12 21z" />
-                  <circle cx="12" cy="10.8" r="2" />
-                </svg>
-              </span>
-              <div class="pillar-text">
-                <strong>Pick Any Pin</strong>
-                <span>On Mangaluru Map</span>
-              </div>
-            </div>
-          </div>
+  <!-- Two-Column Hero Section -->
+  <section id="home" class="hero-section">
+    <div class="container hero-grid">
+      <div>
+        <div class="hero-badge">Smarter City Travel</div>
+        <h1 class="hero-title">Reach your destination. Right on time.</h1>
+        <p class="hero-desc">
+          RouteSure plans reliable Mangaluru city bus journeys around your required arrival time—accounting for transfers, waiting windows, walking links, and schedule buffers before you depart.
+        </p>
+        <div class="hero-actions">
+          <a href="#plan-journey" class="btn-primary">Plan Your Journey</a>
+          <a href="#explore-stops" class="btn-secondary">Explore Routes</a>
         </div>
-
-        <div class="hero-scroll-cue">
-          <button type="button" class="scroll-cue-btn" id="scroll-cue-btn">
-            Scroll down or click to open Journey Planner &rarr;
-          </button>
-        </div>
-      </section>
-
-      <!-- SLIDE 2: Interactive Door-to-Door Planner + Map + Details -->
-      <div id="planner-view" class="slide-panel planner-page-panel">
-        <div class="planner-back-bar">
-          <div class="container planner-back-inner">
-            <button type="button" class="btn-outline" id="back-to-hero-btn">&larr; Back to Overview</button>
-            <span class="dataset-status" id="dataset-count-tag">137 Stops &middot; 20 Landmarks &middot; 11 Routes (Demo)</span>
-          </div>
-        </div>
-
-        <!-- Functional Journey Planner Dock -->
-        <section id="planner-dock" class="planner-dock-section">
-          <div class="container">
-            <div class="planner-shell">
-              <div class="planner-shell-top">
-                <div>
-                  <div class="section-kicker">DOOR-TO-DOOR JOURNEY PLANNER</div>
-                  <h2 class="planner-title">Select any two Mangaluru locations</h2>
-                </div>
-                <button type="button" class="btn-outline" id="use-gps-btn">Use My Location</button>
-              </div>
-
-              <form id="journey-search-form" class="planner-form-grid" autocomplete="off">
-                <div class="field-block">
-                  <label class="form-label" for="source-input">Starting Location (Stop, Place, or Map Pin)</label>
-                  <div class="input-wrap">
-                    <input
-                      id="source-input"
-                      type="text"
-                      class="form-input"
-                      placeholder="e.g., SJEC College or Deralakatte"
-                      required
-                    />
-                    <div id="source-autocomplete" class="autocomplete-list hidden"></div>
-                  </div>
-                </div>
-
-                <div class="swap-cell">
-                  <button type="button" id="swap-stops-btn" class="btn-swap-circle" title="Swap starting location and destination" aria-label="Swap starting location and destination">
-                    &#8646;
-                  </button>
-                </div>
-
-                <div class="field-block">
-                  <label class="form-label" for="destination-input">Final Destination (Stop, Mall, College, or Map Pin)</label>
-                  <div class="input-wrap">
-                    <input
-                      id="destination-input"
-                      type="text"
-                      class="form-input"
-                      placeholder="e.g., Bharat Mall Mangaluru or Bondel"
-                      required
-                    />
-                    <div id="destination-autocomplete" class="autocomplete-list hidden"></div>
-                  </div>
-                </div>
-
-                <div class="field-block time-block">
-                  <label class="form-label" for="arrival-time-input">Required Arrival</label>
-                  <input
-                    id="arrival-time-input"
-                    type="time"
-                    class="form-input"
-                    value="10:30"
-                    required
-                  />
-                </div>
-
-                <div class="submit-block">
-                  <button type="submit" id="find-journey-btn" class="btn-primary-cta">
-                    Find My Journey &rarr;
-                  </button>
-                </div>
-              </form>
-
-              <div id="search-error" class="form-error hidden" role="alert"></div>
-
-              <div class="planner-bar-footer">
-                <div class="quick-demos-inline">
-                  <span class="quick-label">Try door-to-door trip:</span>
-                  <button type="button" class="demo-chip" data-src="SJEC (St Joseph Engineering College, Vamanjoor)" data-dst="Bharat Mall, Bejai" data-time="10:30">
-                    SJEC College &rarr; Bharat Mall
-                  </button>
-                  <button type="button" class="demo-chip" data-src="State Bank Bus Stop" data-dst="Surathkal" data-time="10:30">
-                    State Bank &rarr; Surathkal
-                  </button>
-                  <button type="button" class="demo-chip" data-src="Deralakatte" data-dst="Bondel" data-time="10:00">
-                    Deralakatte &rarr; Bondel
-                  </button>
-                  <button type="button" class="demo-chip" data-src="NITK Surathkal Campus" data-dst="City Centre Mall, Hampankatta" data-time="11:30">
-                    NITK &rarr; City Centre Mall
-                  </button>
-                </div>
-                <div class="time-presets">
-                  <span class="quick-label">Target:</span>
-                  <button type="button" class="preset-chip" data-time="09:00">09:00</button>
-                  <button type="button" class="preset-chip" data-time="10:30">10:30</button>
-                  <button type="button" class="preset-chip" data-time="14:00">14:00</button>
-                  <button type="button" class="preset-chip" data-time="18:00">18:00</button>
-                </div>
-              </div>
-
-              <p class="demo-footnote">
-                Demonstration schedules and approximate coordinates are adapted from SureRoute’s <code>routes.json</code> dataset (not verified real-world schedules). Pre-departure planning only; dynamic rerouting after departure is not included.
-              </p>
-            </div>
-          </div>
-        </section>
-
-        <!-- Journey Results & Interactive Map Workspace -->
-        <section id="results-workspace" class="results-section">
-          <div class="container">
-            <div class="results-header-bar" id="results-header-bar">
-              <div>
-                <div class="results-route-title" id="results-summary-title">
-                  Mangaluru Bus &amp; Landmark Map
-                </div>
-                <div class="map-subtitle" id="results-summary-sub">
-                  Search above or click anywhere on the Mangaluru map to pick your start and destination.
-                </div>
-              </div>
-              <div class="results-meta-pills" id="search-telemetry-pills">
-                <span class="meta-pill">Algorithm: A* Search</span>
-                <span class="meta-pill">Walk / Auto + Bus</span>
-              </div>
-            </div>
-
-            <div class="workspace-grid">
-              <div class="journey-cards-col" id="journey-results-list">
-                <div class="empty-results-card">
-                  <h3>Ready for door-to-door planning</h3>
-                  <p>
-                    Try <strong>SJEC College &rarr; Bharat Mall</strong> above, type any Mangaluru landmark or stop, or click anywhere on the map to pin your origin and destination.
-                  </p>
-                </div>
-              </div>
-
-              <aside class="map-panel">
-                <div class="map-panel-header">
-                  <div>
-                    <h3 id="map-panel-title">Interactive Mangaluru Map</h3>
-                    <div class="map-subtitle" id="map-panel-subtitle">
-                      Click any stop or anywhere on the map to set Start / Destination
-                    </div>
-                  </div>
-                </div>
-
-                <div id="map" aria-label="Interactive Mangaluru Bus Route Map"></div>
-
-                <div class="map-legend">
-                  <span class="legend-item"><span class="legend-dot" style="background:#16A34A;"></span> Start</span>
-                  <span class="legend-item"><span class="legend-dot" style="background:#141419;"></span> Destination</span>
-                  <span class="legend-item"><span class="legend-dot" style="background:#FF6B00;"></span> Transfer</span>
-                  <span class="legend-item"><span class="legend-dot" style="background:#FFAA00;"></span> Stop</span>
-                  <span class="legend-item"><span class="legend-line" style="background:#FF6B00;"></span> Bus</span>
-                  <span class="legend-item"><span class="legend-line" style="border-top:2.5px dashed #141419; height:0;"></span> Walk / Auto</span>
-                </div>
-
-                <div class="map-schematic-note">
-                  <strong>Schematic Path Notice:</strong> Polylines connect stop and place coordinates schematically on OpenStreetMap tiles rather than claiming exact road-turn geometry or live GPS.
-                </div>
-              </aside>
-            </div>
-          </div>
-        </section>
-
-        <!-- How It Works -->
-        <section id="how-it-works" class="editorial-band">
-          <div class="container">
-            <div class="band-grid">
-              <div class="band-intro">
-                <div class="section-kicker">HOW ROUTESURE WORKS</div>
-                <h2 class="band-title">Four steps from any Mangaluru pin to reliable arrival</h2>
-                <p class="band-lead">
-                  RouteSure pairs first/last-mile Walk or Auto-Rickshaw access with A* bus routing and transparent reliability scoring.
-                </p>
-              </div>
-
-              <div class="steps-list">
-                <div class="editorial-step">
-                  <div class="step-tag">01 &middot; DOOR-TO-DOOR ACCESS</div>
-                  <p>
-                    <strong>Any two locations.</strong> Stops, colleges, malls, or map pins are matched to nearest boarding/alighting stops with Walk (&le;650 m) or Auto-Rickshaw (&gt;650 m) legs.
-                  </p>
-                </div>
-                <div class="editorial-step">
-                  <div class="step-tag">02 &middot; A* PRIORITY QUEUE</div>
-                  <p>
-                    <strong>Arrival-aware path search.</strong> A min-heap priority queue and hash maps explore candidate bus corridors by travel time, wait time, transfers, and Haversine heuristic.
-                  </p>
-                </div>
-                <div class="editorial-step">
-                  <div class="step-tag">03 &middot; RELIABILITY SCORING</div>
-                  <p>
-                    <strong>Transparent risk rating.</strong> Journeys are rated High, Medium, or Low based on arrival buffer, transfers, connection cushion, and peak-hour delay assumptions.
-                  </p>
-                </div>
-                <div class="editorial-step">
-                  <div class="step-tag">04 &middot; PLAIN-ENGLISH DIRECTIONS</div>
-                  <p>
-                    <strong>Step-by-step clarity.</strong> Each card spells out exact boarding stops, bus numbers, transfer hubs, and final walk/auto instructions alongside the Leaflet map.
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <!-- About & Corridor Directory -->
-        <section id="about" class="editorial-band alt">
-          <div class="container">
-            <div class="about-split">
-              <div>
-                <div class="section-kicker">ABOUT THE PROJECT</div>
-                <h2 class="band-title">Built on SureRoute for Mangaluru commuters</h2>
-                <p class="band-lead" style="margin-bottom: 1rem;">
-                  RouteSure extends SureRoute’s FastAPI and Leaflet foundation with door-to-door A* planning, Supabase Auth &amp; Postgres schema support, and local JSON fallback.
-                </p>
-                <p class="scope-note">
-                  <strong>Scope Boundary:</strong> RouteSure supports pre-journey planning only. Dynamic rerouting after departure is intentionally out of scope.
-                </p>
-              </div>
-
-              <div class="corridor-directory">
-                <div class="directory-head">
-                  <h3>Demonstration Mangaluru Routes</h3>
-                  <span>Click any route to preview on map</span>
-                </div>
-                <div class="routes-grid" id="routes-overview-grid"></div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <footer class="footer">
-          <div class="container footer-inner">
-            <div>
-              <span class="footer-brand">RouteSure</span> &mdash; Mangaluru City Bus Journey Planner
-            </div>
-            <div class="footer-note">
-              FastAPI, A* Search, Leaflet OpenStreetMap &amp; Supabase Auth &middot; Demo Dataset
-            </div>
-          </div>
-        </footer>
       </div>
 
+      <!-- Subtle Journey Planner Preview Card -->
+      <div class="hero-preview-card" aria-label="Sample Journey Preview">
+        <div class="preview-header">
+          <span class="preview-label">Sample Door-to-Door Plan</span>
+          <span class="reliability-badge high">High / Medium Reliability</span>
+        </div>
+
+        <div class="preview-endpoints">
+          <div class="preview-point">
+            <span class="point-dot start" aria-hidden="true"></span>
+            <span>SJEC College, Vamanjoor</span>
+          </div>
+          <div class="preview-point">
+            <span class="point-dot end" aria-hidden="true"></span>
+            <span>Bharat Mall, Bejai</span>
+          </div>
+        </div>
+
+        <div class="preview-legs">
+          <span class="walk-pill">Walk 436 m</span>
+          <span style="color:var(--text-secondary);">&rarr;</span>
+          <span class="route-pill">Bus 22</span>
+          <span style="color:var(--text-secondary);">&rarr;</span>
+          <span class="route-pill">Bus 51-D</span>
+          <span style="color:var(--text-secondary);">&rarr;</span>
+          <span class="walk-pill">Walk 185 m</span>
+        </div>
+
+        <div class="preview-footer">
+          <div>
+            <div class="preview-stat-label">Target Arrival</div>
+            <div class="preview-stat-val">10:30</div>
+          </div>
+          <div>
+            <div class="preview-stat-label">Transfers</div>
+            <div class="preview-stat-val">1 Transfer</div>
+          </div>
+          <div>
+            <div class="preview-stat-label">Algorithm</div>
+            <div class="preview-stat-val">A* Search</div>
+          </div>
+        </div>
+      </div>
     </div>
-  </div>
+  </section>
+
+  <!-- Journey Planner (Visual Centrepiece) -->
+  <section id="plan-journey" class="planner-section">
+    <div class="container">
+      <div class="planner-card">
+        <div class="planner-card-head">
+          <div>
+            <div class="section-kicker">Journey Planner</div>
+            <h2 class="planner-title">Plan your bus journey</h2>
+          </div>
+          <div class="planner-head-actions">
+            <span class="dataset-chip" id="dataset-count-tag">137 Stops &bull; 20 Landmarks &bull; 11 Routes</span>
+            <button type="button" class="btn-gps" id="use-gps-btn">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="3" />
+                <path d="M12 2v3m0 14v3M2 12h3m14 0h3" />
+              </svg>
+              Use My Location
+            </button>
+          </div>
+        </div>
+
+        <form id="journey-search-form" class="planner-form-grid" autocomplete="off">
+          <div class="field-block">
+            <label class="form-label" for="source-input">Source Location</label>
+            <div class="input-icon-wrap">
+              <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <circle cx="12" cy="10" r="3" />
+                <path d="M12 21s-6-5.5-6-11a6 6 0 1 1 12 0c0 5.5-6 11-6 11z" />
+              </svg>
+              <input
+                id="source-input"
+                type="text"
+                class="form-input with-icon"
+                placeholder="Stop, landmark, or click map..."
+                required
+              />
+              <div id="source-autocomplete" class="autocomplete-list hidden"></div>
+            </div>
+          </div>
+
+          <div class="swap-cell">
+            <button type="button" id="swap-stops-btn" class="btn-swap" title="Swap source and destination" aria-label="Swap source and destination">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M7 16V4m0 0L3 8m4-4l4 4M17 8v12m0 0l4-4m-4 4l-4-4" />
+              </svg>
+            </button>
+          </div>
+
+          <div class="field-block">
+            <label class="form-label" for="destination-input">Destination Location</label>
+            <div class="input-icon-wrap">
+              <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z" />
+                <line x1="4" y1="22" x2="4" y2="15" />
+              </svg>
+              <input
+                id="destination-input"
+                type="text"
+                class="form-input with-icon"
+                placeholder="Stop, mall, college, or click map..."
+                required
+              />
+              <div id="destination-autocomplete" class="autocomplete-list hidden"></div>
+            </div>
+          </div>
+
+          <div class="field-block">
+            <label class="form-label" for="arrival-time-input">Required Arrival Time</label>
+            <div class="input-icon-wrap">
+              <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <circle cx="12" cy="12" r="9" />
+                <polyline points="12 7 12 12 15 14" />
+              </svg>
+              <input
+                id="arrival-time-input"
+                type="time"
+                class="form-input with-icon"
+                value="10:30"
+                required
+              />
+            </div>
+          </div>
+
+          <div>
+            <button type="submit" id="find-journey-btn" class="btn-primary btn-find-routes">
+              Find Routes
+            </button>
+          </div>
+        </form>
+
+        <div id="search-error" class="form-error hidden" role="alert"></div>
+
+        <div class="planner-footer-row">
+          <div class="quick-demos">
+            <span class="quick-label">Quick trips:</span>
+            <button type="button" class="demo-chip" data-src="SJEC (St Joseph Engineering College, Vamanjoor)" data-dst="Bharat Mall, Bejai" data-time="10:30">
+              SJEC College &rarr; Bharat Mall
+            </button>
+            <button type="button" class="demo-chip" data-src="State Bank Bus Stop" data-dst="Surathkal" data-time="10:30">
+              State Bank &rarr; Surathkal
+            </button>
+            <button type="button" class="demo-chip" data-src="Deralakatte" data-dst="Bondel" data-time="10:00">
+              Deralakatte &rarr; Bondel
+            </button>
+            <button type="button" class="demo-chip" data-src="Inoli Temple" data-dst="Bajpe" data-time="11:30">
+              Inoli Temple &rarr; Bajpe
+            </button>
+          </div>
+
+          <div class="time-presets">
+            <span class="quick-label">Arrival:</span>
+            <button type="button" class="preset-chip" data-time="09:00">09:00</button>
+            <button type="button" class="preset-chip" data-time="10:30">10:30</button>
+            <button type="button" class="preset-chip" data-time="14:00">14:00</button>
+            <button type="button" class="preset-chip" data-time="18:00">18:00</button>
+          </div>
+        </div>
+
+        <p class="planner-disclaimer">
+          Demonstration schedules and approximate stop coordinates are adapted from SureRoute’s <code>routes.json</code> dataset (not verified live operator timings). Pre-departure planning only; dynamic rerouting after departure is out of scope.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Route Results & Interactive Map Workspace -->
+  <section id="results-workspace" class="results-section">
+    <div class="container">
+      <div class="results-header-bar" id="results-header-bar">
+        <div>
+          <div class="results-route-title" id="results-summary-title">
+            Mangaluru Bus &amp; Landmark Explorer
+          </div>
+          <div class="results-subtitle" id="results-summary-sub">
+            Enter your source, destination, and arrival time above—or click anywhere on the map to pin a location.
+          </div>
+        </div>
+        <div class="results-meta-pills" id="search-telemetry-pills">
+          <span class="meta-pill">Algorithm: A* Search</span>
+          <span class="meta-pill">Dataset: Demo JSON</span>
+        </div>
+      </div>
+
+      <div class="workspace-grid">
+        <!-- Route Recommendations -->
+        <div class="journey-cards-col" id="journey-results-list">
+          <div class="empty-results-card">
+            <h3>Ready to calculate routes</h3>
+            <p>
+              Select a starting point, destination, and required arrival time above—or choose a quick trip—to compare direct, 1-transfer, and multi-transfer journeys with reliability indicators.
+            </p>
+          </div>
+        </div>
+
+        <!-- Interactive Map -->
+        <aside class="map-panel">
+          <div class="map-panel-header">
+            <h3 id="map-panel-title">Interactive Mangaluru Map</h3>
+            <div class="results-subtitle" id="map-panel-subtitle">
+              Click any stop, landmark, or map point to set Source / Destination
+            </div>
+          </div>
+
+          <div id="map" aria-label="Interactive Mangaluru Bus Route Map"></div>
+
+          <div class="map-legend">
+            <span class="legend-item"><span class="legend-dot" style="background:#183D32;"></span> Source</span>
+            <span class="legend-item"><span class="legend-dot" style="background:#202522; border-color:#D7E7A5;"></span> Destination</span>
+            <span class="legend-item"><span class="legend-dot" style="background:#8A5A00;"></span> Transfer</span>
+            <span class="legend-item"><span class="legend-dot" style="background:#A8B8A0;"></span> Bus Stop</span>
+            <span class="legend-item"><span class="legend-diamond" style="background:#D7E7A5;"></span> Landmark</span>
+            <span class="legend-item"><span class="legend-line" style="background:#183D32;"></span> Bus (Schematic)</span>
+            <span class="legend-item"><span class="legend-line" style="border-top:2.5px dashed #777D77; height:0;"></span> Walk / Auto</span>
+          </div>
+
+          <div class="map-schematic-note">
+            <strong>Schematic Path Notice:</strong> Map polylines connect stop and landmark coordinates schematically on OpenStreetMap tiles rather than claiming exact road-turn geometry or live bus GPS.
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- Explore Stops & Routes -->
+  <section id="explore-stops" class="section-band beige">
+    <div class="container">
+      <div class="section-header">
+        <div class="section-kicker">Explore Stops &amp; Corridors</div>
+        <h2 class="section-title">Mangaluru demonstration bus routes</h2>
+        <p class="section-lead">
+          Select any corridor below to inspect its stops and schematic path on the interactive map.
+        </p>
+      </div>
+      <div class="routes-grid" id="routes-overview-grid"></div>
+    </div>
+  </section>
+
+  <!-- About Section -->
+  <section id="about" class="section-band">
+    <div class="container">
+      <div class="section-header">
+        <div class="section-kicker">About RouteSure</div>
+        <h2 class="section-title">Built for reliable pre-journey planning</h2>
+      </div>
+
+      <div class="about-grid">
+        <div class="about-card">
+          <h3>Why RouteSure</h3>
+          <p>
+            RouteSure helps city bus passengers plan journeys based on their required arrival time. It considers travel time, waiting time, walking distance, transfers, and potential delays to recommend more reliable journey options.
+          </p>
+          <div class="scope-note">
+            <strong>Scope Boundary:</strong> RouteSure focuses on pre-departure planning only. Dynamic rerouting after the passenger has started their journey is out of scope.
+          </div>
+        </div>
+
+        <div class="about-card">
+          <h3>Technology Stack</h3>
+          <div class="stack-list">
+            <div class="stack-row">
+              <strong>Frontend</strong>
+              <span>HTML, CSS, JavaScript, Leaflet.js + OpenStreetMap</span>
+            </div>
+            <div class="stack-row">
+              <strong>Backend</strong>
+              <span>Python &amp; FastAPI</span>
+            </div>
+            <div class="stack-row">
+              <strong>Database</strong>
+              <span>Supabase (Auth &amp; Postgres) + Local JSON fallback</span>
+            </div>
+            <div class="stack-row">
+              <strong>Algorithms</strong>
+              <span>A* Search (Admissible Haversine Heuristic)</span>
+            </div>
+            <div class="stack-row">
+              <strong>Data Structures</strong>
+              <span>Priority Queue (heapq) &amp; Hash Maps (dict)</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Minimal Footer -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <div class="footer-brand">RouteSure</div>
+          <p class="footer-desc">
+            Reliability-aware Mangaluru city bus journey planner built on FastAPI, A* Search, Leaflet OpenStreetMap, and Supabase.
+          </p>
+        </div>
+        <div class="footer-links">
+          <a href="#home">Home</a>
+          <a href="#plan-journey">Plan Journey</a>
+          <a href="#explore-stops">Explore Stops</a>
+          <a href="#about">About</a>
+          <a href="/auth">Sign In</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>&copy; 2026 RouteSure &mdash; Mangaluru City Bus Journey Planner</span>
+        <span>Python &bull; FastAPI &bull; Supabase &bull; A* Search &bull; Priority Queue &amp; Hash Maps</span>
+      </div>
+    </div>
+  </footer>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <script src="{{ url_for('static', path='map.js') }}" defer></script>

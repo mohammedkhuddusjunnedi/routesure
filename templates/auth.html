@@ -7,56 +7,53 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Montserrat:wght@700;800;900&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap"
     rel="stylesheet"
   />
   <link rel="stylesheet" href="{{ url_for('static', path='style.css') }}" />
 </head>
 <body>
-  <div class="nav-wrapper">
-    <header class="navbar-pill">
+  <header class="navbar">
+    <div class="container nav-inner">
       <a href="/" class="brand-link">
         <span class="brand-mark" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <rect x="4" y="4" width="16" height="13" rx="3" />
             <path d="M4 11h16" />
             <circle cx="8" cy="19" r="1.4" />
             <circle cx="16" cy="19" r="1.4" />
           </svg>
         </span>
-        <span class="brand-name">RouteSure</span>
+        <span class="brand-text-wrap">
+          <span class="brand-name">RouteSure</span>
+          <span class="brand-sub">Mangaluru Transit Planner</span>
+        </span>
       </a>
 
       <nav class="nav-links">
-        <a href="/" class="nav-link">&larr; Back to Planner</a>
+        <a href="/" class="nav-link">Home</a>
+        <a href="/#plan-journey" class="nav-link">Plan Journey</a>
+        <a href="/#explore-stops" class="nav-link">Explore Stops</a>
+        <a href="/#about" class="nav-link">About</a>
       </nav>
 
       <div class="nav-actions">
-        <a href="/" class="nav-cta-pill">
-          <span>Journey Map</span>
-          <span class="pill-arrow">&rarr;</span>
-        </a>
+        <a href="/" class="btn-secondary" style="padding:0.45rem 0.95rem; font-size:0.85rem;">Back to Planner</a>
       </div>
-    </header>
-  </div>
+    </div>
+  </header>
 
   <main class="auth-page-wrap">
     <div class="container auth-grid">
-      <div class="auth-intro">
-        <div class="eyebrow">
-          <span class="eyebrow-line" aria-hidden="true"></span>
-          <span>MANGALURU COMMUTER ACCOUNT</span>
-        </div>
-        <h1 class="hero-display" style="font-size: clamp(2.3rem, 4vw, 3.4rem); text-align:left; margin-bottom:1rem;">
-          YOUR<br />SAVED<br />ROUTES
-        </h1>
-        <p class="hero-lead">
-          Continue with Google or sign in with your Gmail address to save your frequent Mangaluru bus journeys.
+      <div>
+        <div class="hero-badge">Commuter Account</div>
+        <h1 class="hero-title" style="margin-bottom:0.85rem;">Sign in to save your routes.</h1>
+        <p class="hero-desc">
+          Continue with Google or sign in with your Gmail address to access your saved Mangaluru bus journeys via Supabase Auth.
         </p>
       </div>
 
       <div class="auth-card">
-        <!-- Signed-Out View -->
         <div id="auth-signed-out">
           <button type="button" id="google-oauth-btn" class="btn-google-oauth">
             <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true">
@@ -75,7 +72,7 @@
             <button type="button" class="auth-tab" id="tab-signup">Create Account</button>
           </div>
 
-          <form id="auth-form" style="display:grid; gap:0.9rem;">
+          <form id="auth-form" style="display:grid; gap:0.95rem;">
             <div>
               <label class="form-label" for="auth-email">Gmail / Email Address</label>
               <input id="auth-email" type="email" class="form-input" placeholder="you@gmail.com" required />
@@ -84,26 +81,25 @@
               <label class="form-label" for="auth-password">Password</label>
               <input id="auth-password" type="password" class="form-input" placeholder="Minimum 6 characters" minlength="6" required />
             </div>
-            <button type="submit" id="auth-submit-btn" class="btn-primary-cta">Sign In with Gmail &rarr;</button>
+            <button type="submit" id="auth-submit-btn" class="btn-primary" style="width:100%;">Sign In with Gmail &rarr;</button>
           </form>
 
           <div id="auth-feedback" class="form-error hidden" role="alert"></div>
           <div id="auth-success" class="auth-success hidden" role="status"></div>
         </div>
 
-        <!-- Signed-In View -->
         <div id="auth-signed-in" class="hidden">
-          <div class="section-kicker">AUTHENTICATED SESSION</div>
+          <div class="section-kicker">Authenticated Session</div>
           <h2 id="user-email-display" style="font-size:1.2rem; margin-bottom:0.5rem;"></h2>
-          <p style="font-size:0.86rem; color:var(--text-muted); margin-bottom:1rem;">
+          <p style="font-size:0.86rem; color:var(--text-secondary); margin-bottom:1rem;">
             Signed in with Supabase Auth. Your saved journeys appear below.
           </p>
 
           <div id="saved-journeys-list" style="display:grid; gap:0.6rem; margin-bottom:1rem;"></div>
 
           <div style="display:flex; gap:0.6rem; flex-wrap:wrap;">
-            <a href="/" class="btn-primary-cta" style="text-decoration:none; display:inline-grid; place-items:center; flex:1;">Open Journey Planner</a>
-            <button type="button" id="signout-btn" class="btn-outline">Sign Out</button>
+            <a href="/" class="btn-primary" style="flex:1;">Open Journey Planner</a>
+            <button type="button" id="signout-btn" class="btn-secondary">Sign Out</button>
           </div>
         </div>
       </div>

@@ -1,121 +1,32 @@
 /**
  * RouteSure Frontend Controller
- * Handles sideways-sliding page transitions on scroll/CTA,
- * stops + Mangaluru landmarks autocomplete, GPS / Map-Pin selection,
- * door-to-door A* search, and expandable journey cards.
+ * Handles stops & landmarks autocomplete, GPS & Map-Pin selection,
+ * A* journey planning API integration, and detailed route comparison cards.
  */
 
 const state = {
-  currentView: "landing", // "landing" | "planner"
   stops: [],
   places: [],
   allItems: [],
   stopsById: new Map(),
+  placesById: new Map(),
   routes: [],
   selectedSourceId: null,
   selectedDestId: null,
-  sourceCoords: null, // { lat, lng } for map pin or GPS
-  destCoords: null,   // { lat, lng } for map pin
+  sourceCoords: null,
+  destCoords: null,
   lastResponse: null,
   selectedJourneyIdx: 0,
   expandedJourneyIds: new Set(),
 };
 
 document.addEventListener("DOMContentLoaded", async () => {
-  initSidewaysNavigation();
   initMobileNav();
   initTimePresets();
   initSearchForm();
   initRouteSureMap();
   await loadNetworkData();
 });
-
-function switchView(viewName) {
-  const track = document.getElementById("horizontal-track");
-  const sideDrawer = document.getElementById("side-nav-drawer");
-  const navBtns = document.querySelectorAll(".nav-view-btn");
-
-  state.currentView = viewName;
-  if (viewName === "planner") {
-    track.classList.add("show-planner");
-    sideDrawer.classList.add("open");
-    sideDrawer.setAttribute("aria-hidden", "false");
-    window.scrollTo({ top: 0, behavior: "smooth" });
-    invalidateRouteSureMap();
-  } else {
-    track.classList.remove("show-planner");
-    sideDrawer.classList.remove("open");
-    sideDrawer.setAttribute("aria-hidden", "true");
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  }
-
-  navBtns.forEach((b) => {
-    b.classList.toggle("active", b.dataset.view === viewName);
-  });
-}
-
-function initSidewaysNavigation() {
-  document.querySelectorAll(".nav-view-btn").forEach((btn) => {
-    btn.addEventListener("click", () => switchView(btn.dataset.view));
-  });
-
-  document.querySelectorAll(".nav-section-link").forEach((link) => {
-    link.addEventListener("click", () => {
-      if (state.currentView !== "planner") {
-        switchView("planner");
-      }
-    });
-  });
-
-  const heroStart = document.getElementById("hero-start-btn");
-  if (heroStart) heroStart.addEventListener("click", () => switchView("planner"));
-
-  const scrollCue = document.getElementById("scroll-cue-btn");
-  if (scrollCue) scrollCue.addEventListener("click", () => switchView("planner"));
-
-  const backBtn = document.getElementById("back-to-hero-btn");
-  if (backBtn) backBtn.addEventListener("click", () => switchView("landing"));
-
-  const brandHome = document.getElementById("nav-brand-home");
-  if (brandHome) {
-    brandHome.addEventListener("click", (e) => {
-      e.preventDefault();
-      switchView("landing");
-    });
-  }
-
-  // Trigger sideways transition when user scrolls down on the landing hero
-  let wheelCooldown = false;
-  window.addEventListener(
-    "wheel",
-    (e) => {
-      if (state.currentView === "landing" && e.deltaY > 25 && !wheelCooldown) {
-        wheelCooldown = true;
-        switchView("planner");
-        setTimeout(() => {
-          wheelCooldown = false;
-        }, 700);
-      }
-    },
-    { passive: true }
-  );
-
-  // Touch swipe up (scroll down) on mobile landing hero
-  let touchStartY = null;
-  const landingEl = document.getElementById("landing-view");
-  if (landingEl) {
-    landingEl.addEventListener("touchstart", (e) => {
-      touchStartY = e.touches[0].clientY;
-    }, { passive: true });
-    landingEl.addEventListener("touchend", (e) => {
-      if (touchStartY !== null && state.currentView === "landing") {
-        const diff = touchStartY - e.changedTouches[0].clientY;
-        if (diff > 45) switchView("planner");
-      }
-      touchStartY = null;
-    }, { passive: true });
-  }
-}
 
 function initMobileNav() {
   const toggleBtn = document.getElementById("nav-toggle");
@@ -127,8 +38,8 @@ function initMobileNav() {
     toggleBtn.setAttribute("aria-expanded", String(isOpen));
   });
 
-  navLinks.querySelectorAll("a, button").forEach((item) => {
-    item.addEventListener("click", () => {
+  navLinks.querySelectorAll("a").forEach((link) => {
+    link.addEventListener("click", () => {
       navLinks.classList.remove("open");
       toggleBtn.setAttribute("aria-expanded", "false");
     });
@@ -156,14 +67,15 @@ async function loadNetworkData() {
     state.stops = stopsPayload.stops || [];
     state.places = stopsPayload.places || [];
     state.stopsById.clear();
+    state.placesById.clear();
     state.stops.forEach((s) => state.stopsById.set(s.stop_id, s));
+    state.places.forEach((p) => state.placesById.set(p.place_id, p));
 
-    // Combined searchable catalog: Landmarks + Bus Stops
     state.allItems = [
       ...state.places.map((p) => ({
         id: p.place_id,
         name: p.name,
-        tag: p.category || "Place",
+        tag: p.category || "Landmark",
         aliases: p.aliases || [],
         kind: "place",
         is_hub: true,
@@ -182,12 +94,12 @@ async function loadNetworkData() {
 
     const countTag = document.getElementById("dataset-count-tag");
     if (countTag) {
-      countTag.textContent = `${state.stops.length} Stops • ${state.places.length} Landmarks • ${state.routes.length} Routes (Demo)`;
+      countTag.textContent = `${state.stops.length} Stops • ${state.places.length} Landmarks • ${state.routes.length} Routes`;
     }
 
     setupAutocomplete("source-input", "source-autocomplete", "source");
     setupAutocomplete("destination-input", "destination-autocomplete", "destination");
-    renderNetworkOverviewOnMap(state.stops);
+    renderNetworkOverviewOnMap(state.stops, state.places);
     renderRoutesOverview(state.routes);
   } catch (err) {
     console.error("Failed to load transit network:", err);
@@ -204,14 +116,12 @@ function renderRoutesOverview(routes) {
     const card = document.createElement("button");
     card.type = "button";
     card.className = "route-mini-item";
-    card.style.textAlign = "left";
-    card.style.cursor = "pointer";
     card.innerHTML = `
-      <div><strong>Route ${escapeHtml(route.route_no)}</strong> &middot; ~${route.frequency_minutes}m freq</div>
-      <div style="color: var(--text-dark); font-weight:600; margin-top:2px;">
+      <div><span class="route-mini-no">Route ${escapeHtml(route.route_no)}</span> &middot; ~${route.frequency_minutes} min freq</div>
+      <div style="color: var(--text-primary); font-weight:600; margin-top:3px;">
         ${escapeHtml(route.source)} &harr; ${escapeHtml(route.destination)}
       </div>
-      <div style="color: var(--text-muted); font-size:0.75rem; margin-top:2px;">
+      <div style="color: var(--text-secondary); font-size:0.76rem; margin-top:3px;">
         ${route.stops_count} stops &bull; ~${route.total_run_minutes} min end-to-end
       </div>
     `;
@@ -242,7 +152,7 @@ function setupAutocomplete(inputId, listId, fieldType) {
 
     const top = matches.slice(0, 12);
     if (top.length === 0) {
-      listEl.innerHTML = `<div class="autocomplete-item" style="color:var(--text-muted); cursor:default;">Press Find My Journey to geocode "${escapeHtml(query)}" in Mangaluru</div>`;
+      listEl.innerHTML = `<div class="autocomplete-item" style="color:var(--text-secondary); cursor:default;">Press Find Routes to geocode "${escapeHtml(query)}" in Mangaluru</div>`;
       listEl.classList.remove("hidden");
       return;
     }
@@ -306,7 +216,22 @@ window.setStopFromMap = function (fieldType, stopId) {
     state.destCoords = null;
     document.getElementById("destination-input").value = stop.name;
   }
-  switchView("planner");
+  document.getElementById("plan-journey").scrollIntoView({ behavior: "smooth" });
+};
+
+window.setPlaceFromMap = function (fieldType, placeId) {
+  const place = state.placesById.get(placeId);
+  if (!place) return;
+  if (fieldType === "source") {
+    state.selectedSourceId = null;
+    state.sourceCoords = { lat: place.lat, lng: place.lng };
+    document.getElementById("source-input").value = place.name;
+  } else {
+    state.selectedDestId = null;
+    state.destCoords = { lat: place.lat, lng: place.lng };
+    document.getElementById("destination-input").value = place.name;
+  }
+  document.getElementById("plan-journey").scrollIntoView({ behavior: "smooth" });
 };
 
 window.setPinnedLocationFromMap = function (fieldType, lat, lng) {
@@ -410,13 +335,13 @@ async function executeJourneySearch() {
   const arrTime = document.getElementById("arrival-time-input").value.trim();
 
   if (!srcVal || !dstVal || !arrTime) {
-    showSearchError("Please choose a starting location, destination, and required arrival time.");
+    showSearchError("Please choose a source location, destination location, and required arrival time.");
     return;
   }
 
   const btn = document.getElementById("find-journey-btn");
   btn.disabled = true;
-  btn.textContent = "Calculating A* Journeys...";
+  btn.textContent = "Finding Routes...";
 
   try {
     const payload = {
@@ -461,7 +386,7 @@ async function executeJourneySearch() {
     showSearchError("Network error while contacting RouteSure planner API.");
   } finally {
     btn.disabled = false;
-    btn.innerHTML = "Find My Journey &rarr;";
+    btn.textContent = "Find Routes";
   }
 }
 
@@ -475,7 +400,7 @@ function renderJourneyResults(data) {
   const meta = data.search_metadata || {};
 
   titleEl.textContent = `${data.source.name} → ${data.destination.name}`;
-  subEl.textContent = `Target arrival by ${data.required_arrival_time} • ${journeys.length} door-to-door option${journeys.length === 1 ? "" : "s"}`;
+  subEl.textContent = `Required arrival by ${data.required_arrival_time} • ${journeys.length} route option${journeys.length === 1 ? "" : "s"} found`;
 
   pillsEl.innerHTML = `
     <span class="meta-pill">A* Explored: ${meta.nodes_explored ?? 0} states</span>
@@ -487,7 +412,7 @@ function renderJourneyResults(data) {
     listEl.innerHTML = `
       <div class="empty-results-card">
         <h3>No Connected Bus Journey Found</h3>
-        <p>No scheduled connection was found between these locations before ${escapeHtml(data.required_arrival_time)} in the demonstration dataset. Try an earlier/later arrival time or nearby hub.</p>
+        <p>No scheduled connection was found between these locations before ${escapeHtml(data.required_arrival_time)} in the demonstration dataset. Try an earlier or later arrival time.</p>
       </div>
     `;
     return;
@@ -508,15 +433,21 @@ function renderJourneyResults(data) {
       .filter(Boolean)
       .join(" ");
 
+    const busLegs = (journey.segments || []).filter((s) => s.type === "bus");
+    const getDownStop = busLegs.length > 0 ? busLegs[busLegs.length - 1].to_stop : data.destination.name;
+    const walkDurationMin = (journey.segments || [])
+      .filter((s) => s.type === "walk")
+      .reduce((acc, s) => acc + (s.duration_minutes || 0), 0);
+
     const transferNames =
       journey.transfer_locations && journey.transfer_locations.length > 0
-        ? journey.transfer_locations.map((t) => `${t.stop_name} (${t.wait_minutes}m wait)`).join(", ")
+        ? journey.transfer_locations.map((t) => `${t.stop_name} (${t.wait_minutes}m)`).join(", ")
         : "None (Direct)";
 
     const bufferLabel =
       journey.arrival_buffer_minutes >= 0
-        ? `${journey.arrival_buffer_minutes} min early`
-        : `${Math.abs(journey.arrival_buffer_minutes)} min late`;
+        ? `+${journey.arrival_buffer_minutes} min buffer`
+        : `${Math.abs(journey.arrival_buffer_minutes)} min past target`;
 
     const routeChainHtml = journey.segments
       .map((seg) => {
@@ -524,7 +455,7 @@ function renderJourneyResults(data) {
         if (seg.type === "auto") return `<span class="auto-pill">Auto ${seg.distance_km} km</span>`;
         return `<span class="walk-pill">Walk ${seg.walk_distance_m} m</span>`;
       })
-      .join(`<span style="color:var(--text-muted); font-weight:700;">&rarr;</span>`);
+      .join(`<span style="color:var(--text-secondary); font-weight:600;">&rarr;</span>`);
 
     const narrativeHtml = (journey.narrative_steps || [])
       .map((step) => `<li>${escapeHtml(step)}</li>`)
@@ -536,7 +467,7 @@ function renderJourneyResults(data) {
           return `
             <div class="segment-step">
               <div class="segment-badge bus">${escapeHtml(seg.route_no)}</div>
-              <div class="segment-info">
+              <div>
                 <div class="segment-title">${escapeHtml(seg.from_stop)} &rarr; ${escapeHtml(seg.to_stop)}</div>
                 <div class="segment-sub">
                   Depart <strong>${seg.departure_time}</strong> &bull; Arrive <strong>${seg.arrival_time}</strong>
@@ -550,7 +481,7 @@ function renderJourneyResults(data) {
           return `
             <div class="segment-step">
               <div class="segment-badge auto">AUTO</div>
-              <div class="segment-info">
+              <div>
                 <div class="segment-title">Auto-Rickshaw: ${escapeHtml(seg.from_stop)} &rarr; ${escapeHtml(seg.to_stop)}</div>
                 <div class="segment-sub">
                   ${seg.distance_km} km (&sim;${seg.duration_minutes} min) &bull; ${seg.departure_time} &ndash; ${seg.arrival_time}
@@ -562,7 +493,7 @@ function renderJourneyResults(data) {
         return `
           <div class="segment-step">
             <div class="segment-badge walk">WALK</div>
-            <div class="segment-info">
+            <div>
               <div class="segment-title">Walk: ${escapeHtml(seg.from_stop)} &rarr; ${escapeHtml(seg.to_stop)}</div>
               <div class="segment-sub">
                 ${seg.walk_distance_m} m (&sim;${seg.duration_minutes} min) &bull; ${seg.departure_time} &ndash; ${seg.arrival_time}
@@ -581,47 +512,47 @@ function renderJourneyResults(data) {
       .join("");
 
     card.innerHTML = `
-      ${journey.is_recommended ? `<div class="recommended-ribbon">Recommended Journey</div>` : ""}
+      ${journey.is_recommended ? `<div class="recommended-ribbon">Recommended Option</div>` : ""}
 
       <div class="journey-top-row">
         <div class="journey-times">
           <span class="time-big">${journey.departure_time}</span>
           <span class="time-arrow">&rarr;</span>
           <span class="time-big">${journey.expected_arrival_time}</span>
-          <span class="duration-badge">(${journey.total_duration_minutes} min total &bull; ${bufferLabel})</span>
+          <span class="duration-badge">(${journey.total_duration_minutes} min total)</span>
         </div>
         <span class="reliability-badge ${rel.tier}">
-          ${escapeHtml(rel.label)}
+          ${escapeHtml(rel.label)} (${rel.heuristic_score}/100)
         </span>
       </div>
 
       <div class="route-chain">${routeChainHtml}</div>
 
       <div class="narrative-box">
-        <div class="narrative-title">How to get there</div>
+        <div class="narrative-title">Journey Summary</div>
         <ol class="narrative-list">${narrativeHtml}</ol>
       </div>
 
       <div class="journey-metrics-grid">
         <div class="metric-cell">
-          <span class="metric-label">Boarding Stop</span>
-          <span class="metric-val">${escapeHtml(journey.boarding_point)}</span>
+          <span class="metric-label">Boarding / Get-Down</span>
+          <span class="metric-val">${escapeHtml(journey.boarding_point)} &rarr; ${escapeHtml(getDownStop)}</span>
+        </div>
+        <div class="metric-cell">
+          <span class="metric-label">Expected Time Buffer</span>
+          <span class="metric-val">${escapeHtml(bufferLabel)}</span>
         </div>
         <div class="metric-cell">
           <span class="metric-label">Transfers</span>
-          <span class="metric-val">${journey.transfers_count === 0 ? "Direct (0)" : journey.transfers_count}</span>
-        </div>
-        <div class="metric-cell">
-          <span class="metric-label">Transfer Locations</span>
-          <span class="metric-val">${escapeHtml(transferNames)}</span>
+          <span class="metric-val">${journey.transfers_count === 0 ? "Direct (0)" : `${journey.transfers_count} (${escapeHtml(transferNames)})`}</span>
         </div>
         <div class="metric-cell">
           <span class="metric-label">Waiting Time</span>
           <span class="metric-val">${journey.waiting_time_minutes} min</span>
         </div>
         <div class="metric-cell">
-          <span class="metric-label">Walking Distance</span>
-          <span class="metric-val">${journey.walking_distance_m} m</span>
+          <span class="metric-label">Walking</span>
+          <span class="metric-val">${journey.walking_distance_m} m (${walkDurationMin} min)</span>
         </div>
         <div class="metric-cell">
           <span class="metric-label">Sched. / Delay Risk</span>
@@ -630,7 +561,7 @@ function renderJourneyResults(data) {
       </div>
 
       <div class="reliability-reason">
-        <strong>Why ${escapeHtml(rel.label)}:</strong> ${escapeHtml(rel.explanation)}
+        <strong>Reliability Note:</strong> ${escapeHtml(rel.explanation)}
       </div>
 
       <div class="journey-card-actions">
@@ -643,15 +574,15 @@ function renderJourneyResults(data) {
       </div>
 
       <div class="segments-panel ${isExpanded ? "" : "hidden"}">
-        <div style="font-size:0.82rem; font-weight:700; margin-bottom:0.5rem; color:var(--text-deep);">
+        <div style="font-size:0.82rem; font-weight:700; margin-bottom:0.5rem; color:var(--primary);">
           Step-by-Step Journey Segments
         </div>
         ${segmentsHtml}
-        <div style="font-size:0.8rem; font-weight:700; margin-top:0.75rem; color:var(--text-deep);">
+        <div style="font-size:0.8rem; font-weight:700; margin-top:0.75rem; color:var(--primary);">
           Reliability Factor Breakdown
         </div>
         <div class="reliability-factors-list">${factorsHtml}</div>
-        <div style="font-size:0.74rem; color:var(--text-muted); margin-top:0.5rem;">
+        <div style="font-size:0.74rem; color:var(--text-secondary); margin-top:0.55rem;">
           ${escapeHtml(rel.disclaimer)}
         </div>
       </div>

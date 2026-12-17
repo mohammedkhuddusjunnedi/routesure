@@ -1,9 +1,7 @@
 /**
  * RouteSure Interactive Map Module
- * Supports:
- * - Click-anywhere on Mangaluru map to pin Start or Destination
- * - Bus stop & landmark overview markers
- * - Door-to-door schematic polylines (Walk, Auto-Rickshaw, and Bus legs)
+ * Uses Leaflet.js + OpenStreetMap with Forest Green & Warm Cream styling.
+ * Clearly distinguishes Bus Stops (circles) and Landmarks (lime diamonds).
  */
 
 const MANGALURU_CENTER = [12.885, 74.855];
@@ -26,7 +24,6 @@ function initRouteSureMap() {
   stopsLayer = L.layerGroup().addTo(rsMap);
   journeyLayer = L.layerGroup().addTo(rsMap);
 
-  // Allow clicking ANY point on Mangaluru map to set Start or Destination
   rsMap.on("click", (e) => {
     const lat = Number(e.latlng.lat.toFixed(5));
     const lng = Number(e.latlng.lng.toFixed(5));
@@ -34,14 +31,14 @@ function initRouteSureMap() {
       .setLatLng(e.latlng)
       .setContent(`
         <div style="font-family: Inter, sans-serif; min-width:170px;">
-          <strong>Map Pin (${lat}, ${lng})</strong><br/>
+          <strong style="color:#202522;">Map Pin (${lat}, ${lng})</strong><br/>
           <div style="margin-top:6px; display:flex; gap:6px;">
             <button type="button" onclick="window.setPinnedLocationFromMap('source', ${lat}, ${lng})"
-              style="padding:4px 8px; font-size:11px; font-weight:700; border:none; border-radius:5px; background:#FFAA00; color:#141419; cursor:pointer;">
-              Set Start
+              style="padding:4px 8px; font-size:11px; font-weight:600; border:1px solid #183D32; border-radius:6px; background:#183D32; color:#FFFFFF; cursor:pointer;">
+              Set Source
             </button>
             <button type="button" onclick="window.setPinnedLocationFromMap('destination', ${lat}, ${lng})"
-              style="padding:4px 8px; font-size:11px; font-weight:700; border:none; border-radius:5px; background:#FF6B00; color:#FFFFFF; cursor:pointer;">
+              style="padding:4px 8px; font-size:11px; font-weight:600; border:1px solid #183D32; border-radius:6px; background:#D7E7A5; color:#183D32; cursor:pointer;">
               Set Dest
             </button>
           </div>
@@ -55,12 +52,14 @@ function initRouteSureMap() {
 
 function invalidateRouteSureMap() {
   if (rsMap) {
-    setTimeout(() => rsMap.invalidateSize(), 200);
-    setTimeout(() => rsMap.invalidateSize(), 600);
+    setTimeout(() => rsMap.invalidateSize(), 150);
   }
 }
 
-function renderNetworkOverviewOnMap(stops) {
+/**
+ * Render bus stops (sage/forest circles) and landmarks (lime diamonds) on the map.
+ */
+function renderNetworkOverviewOnMap(stops, places = []) {
   initRouteSureMap();
   if (!rsMap || !stopsLayer || !journeyLayer) return;
 
@@ -68,30 +67,63 @@ function renderNetworkOverviewOnMap(stops) {
   journeyLayer.clearLayers();
 
   const bounds = [];
-  stops.forEach((stop) => {
+
+  (stops || []).forEach((stop) => {
     if (typeof stop.lat !== "number" || typeof stop.lng !== "number") return;
     bounds.push([stop.lat, stop.lng]);
 
     const marker = L.circleMarker([stop.lat, stop.lng], {
-      radius: stop.is_hub ? 6 : 4,
-      fillColor: stop.is_hub ? "#FF6B00" : "#FFAA00",
-      color: "#141419",
-      weight: 1.2,
-      fillOpacity: 0.9,
+      radius: stop.is_hub ? 6 : 4.5,
+      fillColor: stop.is_hub ? "#183D32" : "#A8B8A0",
+      color: "#FFFFFF",
+      weight: 1.5,
+      fillOpacity: 0.92,
     }).addTo(stopsLayer);
 
     const routesText = (stop.routes_served || []).join(", ");
     marker.bindPopup(`
-      <div style="font-family: Inter, sans-serif; min-width: 170px;">
-        <strong style="color:#0A0A0C;">${stop.name}</strong><br/>
-        <span style="font-size:12px; color:#555248;">Routes: ${routesText || "N/A"}</span><br/>
+      <div style="font-family: Inter, sans-serif; min-width: 175px;">
+        <div style="font-size:10px; font-weight:700; text-transform:uppercase; color:#777D77;">Bus Stop</div>
+        <strong style="color:#202522;">${stop.name}</strong><br/>
+        <span style="font-size:12px; color:#777D77;">Routes: ${routesText || "N/A"}</span>
         <div style="margin-top:6px; display:flex; gap:6px;">
           <button type="button" onclick="window.setStopFromMap('source', '${stop.stop_id}')"
-            style="padding:3px 8px; font-size:11px; font-weight:700; border:none; border-radius:5px; background:#FFAA00; color:#141419; cursor:pointer;">
-            Set Start
+            style="padding:3px 8px; font-size:11px; font-weight:600; border:none; border-radius:6px; background:#183D32; color:#FFFFFF; cursor:pointer;">
+            Set Source
           </button>
           <button type="button" onclick="window.setStopFromMap('destination', '${stop.stop_id}')"
-            style="padding:3px 8px; font-size:11px; font-weight:700; border:none; border-radius:5px; background:#FF6B00; color:#FFFFFF; cursor:pointer;">
+            style="padding:3px 8px; font-size:11px; font-weight:600; border:1px solid #183D32; border-radius:6px; background:#D7E7A5; color:#183D32; cursor:pointer;">
+            Set Dest
+          </button>
+        </div>
+      </div>
+    `);
+  });
+
+  // Distinct diamond markers for Mangaluru landmarks
+  (places || []).forEach((place) => {
+    if (typeof place.lat !== "number" || typeof place.lng !== "number") return;
+    bounds.push([place.lat, place.lng]);
+
+    const icon = L.divIcon({
+      className: "landmark-div-icon",
+      html: `<span style="display:block;width:11px;height:11px;background:#D7E7A5;border:1.5px solid #183D32;transform:rotate(45deg);box-shadow:0 1px 3px rgba(0,0,0,0.2);"></span>`,
+      iconSize: [12, 12],
+      iconAnchor: [6, 6],
+    });
+
+    const marker = L.marker([place.lat, place.lng], { icon }).addTo(stopsLayer);
+    marker.bindPopup(`
+      <div style="font-family: Inter, sans-serif; min-width: 175px;">
+        <div style="font-size:10px; font-weight:700; text-transform:uppercase; color:#183D32;">Landmark &bull; ${place.category || "Place"}</div>
+        <strong style="color:#202522;">${place.name}</strong>
+        <div style="margin-top:6px; display:flex; gap:6px;">
+          <button type="button" onclick="window.setPlaceFromMap('source', '${place.place_id}')"
+            style="padding:3px 8px; font-size:11px; font-weight:600; border:none; border-radius:6px; background:#183D32; color:#FFFFFF; cursor:pointer;">
+            Set Source
+          </button>
+          <button type="button" onclick="window.setPlaceFromMap('destination', '${place.place_id}')"
+            style="padding:3px 8px; font-size:11px; font-weight:600; border:1px solid #183D32; border-radius:6px; background:#D7E7A5; color:#183D32; cursor:pointer;">
             Set Dest
           </button>
         </div>
@@ -113,17 +145,18 @@ function renderRouteCorridorOnMap(route) {
 
   const latlngs = route.stops.map((s) => [s.lat, s.lng]);
   L.polyline(latlngs, {
-    color: "#FF6B00",
+    color: "#183D32",
     weight: 4,
     opacity: 0.9,
   }).addTo(journeyLayer);
 
   route.stops.forEach((stop, idx) => {
-    const isEndpoint = idx === 0 || idx === route.stops.length - 1;
+    const isStart = idx === 0;
+    const isEnd = idx === route.stops.length - 1;
     L.circleMarker([stop.lat, stop.lng], {
-      radius: isEndpoint ? 8 : 5,
-      fillColor: idx === 0 ? "#16A34A" : idx === route.stops.length - 1 ? "#141419" : "#FFAA00",
-      color: "#FFFFFF",
+      radius: isStart || isEnd ? 8 : 5,
+      fillColor: isStart ? "#183D32" : isEnd ? "#202522" : "#A8B8A0",
+      color: isEnd ? "#D7E7A5" : "#FFFFFF",
       weight: 2,
       fillOpacity: 0.95,
     })
@@ -147,7 +180,7 @@ function renderJourneyOnMap(journey, sourceMeta, destMeta) {
   journeyLayer.clearLayers();
 
   const allBounds = [];
-  const segmentColors = ["#FF6B00", "#0284C7", "#9333EA", "#D97706"];
+  const segmentColors = ["#183D32", "#2F6B57", "#537A5A", "#8A5A00"];
   let busColorIdx = 0;
 
   journey.segments.forEach((seg) => {
@@ -157,16 +190,16 @@ function renderJourneyOnMap(journey, sourceMeta, destMeta) {
 
     if (seg.type === "walk") {
       L.polyline(pts, {
-        color: "#141419",
+        color: "#777D77",
         weight: 3.5,
         dashArray: "6 7",
-        opacity: 0.85,
+        opacity: 0.9,
       })
         .addTo(journeyLayer)
         .bindPopup(`<strong>Walk</strong><br/>${seg.from_stop} → ${seg.to_stop} (${seg.walk_distance_m} m, ${seg.duration_minutes} min)`);
     } else if (seg.type === "auto") {
       L.polyline(pts, {
-        color: "#D97706",
+        color: "#8A5A00",
         weight: 4,
         dashArray: "10 6",
         opacity: 0.95,
@@ -179,7 +212,7 @@ function renderJourneyOnMap(journey, sourceMeta, destMeta) {
       L.polyline(pts, {
         color,
         weight: 5,
-        opacity: 0.9,
+        opacity: 0.92,
       })
         .addTo(journeyLayer)
         .bindPopup(`<strong>Route ${seg.route_no}</strong><br/>${seg.from_stop} → ${seg.to_stop}<br/>${seg.departure_time} – ${seg.arrival_time} (${seg.duration_minutes} min)`);
@@ -187,8 +220,8 @@ function renderJourneyOnMap(journey, sourceMeta, destMeta) {
       seg.path_stops.slice(1, -1).forEach((stop) => {
         L.circleMarker([stop.lat, stop.lng], {
           radius: 5,
-          fillColor: "#FFAA00",
-          color: "#141419",
+          fillColor: "#A8B8A0",
+          color: "#183D32",
           weight: 1.5,
           fillOpacity: 0.95,
         })
@@ -202,7 +235,7 @@ function renderJourneyOnMap(journey, sourceMeta, destMeta) {
     allBounds.push([tx.lat, tx.lng]);
     L.circleMarker([tx.lat, tx.lng], {
       radius: 9,
-      fillColor: "#FF6B00",
+      fillColor: "#8A5A00",
       color: "#FFFFFF",
       weight: 3,
       fillOpacity: 1,
@@ -217,13 +250,13 @@ function renderJourneyOnMap(journey, sourceMeta, destMeta) {
     allBounds.push([sourceMeta.lat, sourceMeta.lng]);
     L.circleMarker([sourceMeta.lat, sourceMeta.lng], {
       radius: 10,
-      fillColor: "#16A34A",
+      fillColor: "#183D32",
       color: "#FFFFFF",
       weight: 3,
       fillOpacity: 1,
     })
       .addTo(journeyLayer)
-      .bindPopup(`<strong>Start: ${sourceMeta.name}</strong><br/>Departs ${journey.departure_time}`)
+      .bindPopup(`<strong>Source: ${sourceMeta.name}</strong><br/>Departs ${journey.departure_time}`)
       .openPopup();
   }
 
@@ -231,8 +264,8 @@ function renderJourneyOnMap(journey, sourceMeta, destMeta) {
     allBounds.push([destMeta.lat, destMeta.lng]);
     L.circleMarker([destMeta.lat, destMeta.lng], {
       radius: 10,
-      fillColor: "#141419",
-      color: "#FFAA00",
+      fillColor: "#202522",
+      color: "#D7E7A5",
       weight: 3,
       fillOpacity: 1,
     })
