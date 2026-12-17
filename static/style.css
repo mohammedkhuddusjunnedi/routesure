@@ -15,16 +15,16 @@
    ========================================================================== */
 
 :root {
-  --bg-cream: #fff3c2;
-  --bg-beige: #F1EFE8;
+  --bg-cream: #FFF3C2;
+  --bg-beige: #FFF8DC;
   --primary: #FF6B00;
   --primary-hover: #E05A00;
   --secondary: #FFAA00;
   --accent-lime: #FFE8B8;
-  --surface: #FFFFFF;
+  --surface: #FFFDF0;
   --text-primary: #202522;
-  --text-secondary: #777D77;
-  --border: #E7E8E2;
+  --text-secondary: #686458;
+  --border: #EBDCB0;
 
   --rel-high-bg: #EAF4EE;
   --rel-high-text: #185C37;
@@ -99,7 +99,7 @@ h4 {
   pointer-events: auto;
   max-width: 1220px;
   margin: 0 auto;
-  background: rgba(255, 255, 255, 0.92);
+  background: rgba(255, 253, 240, 0.94);
   backdrop-filter: blur(12px);
   border: 1px solid var(--border);
   border-radius: 999px;
